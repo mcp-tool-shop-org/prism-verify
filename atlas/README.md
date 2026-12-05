@@ -1,14 +1,14 @@
 # prism-verify: how it works
 
-Mapped at 2026-11-11 from commit 025f4b6 by Atlas 1.26.0.
+Mapped at 2026-12-05 from commit 1683402 by Atlas 1.28.0.
 
 ## What this is
 
 18 parts, mostly Python (200 files), JavaScript (6), CSS (2), TypeScript (2) and Astro (1). Work enters through 5 doors; CI and Release each reach 9 parts, and CI is followed because a pull request goes through it. It publishes to PyPI and @mcptoolshop/prism-verify to npm. It deploys a site to GitHub Pages. People run prism.
 
-## What changed since 2026-10-15 (551c163)
+## What changed since 2026-11-11 (025f4b6)
 
-Nothing structural changed since 2026-10-15; 2 files changed content.
+Nothing structural changed since 2026-11-11; 2 files changed content.
 
 ## What comes in
 
@@ -51,17 +51,11 @@ CI writes only to eval/corpus-familyab-v3/, which is not tracked.
 
 ## What tends to change together
 
-- **src/prism/providers/ollama.py** and **src/prism/providers/openai.py** changed together in 5 of 6 commits, inside the providers part.
-- **src/prism/receipts/store.py** and **tests/unit/test_receipts.py** changed together in 9 of 12 commits, and the tests part imports the receipts part.
-- **src/prism/http/app.py** and **tests/integration/test_http.py** changed together in 6 of 8 commits, and the tests part imports the servers part.
-- **src/prism/providers/anthropic.py** and **src/prism/providers/openai.py** changed together in 4 of 6 commits, inside the providers part.
-- **src/prism/providers/anthropic.py** and **src/prism/providers/ollama.py** changed together in 4 of 7 commits, inside the providers part.
+No two source files, other than a file and its own test, changed together often enough to name.
 
 1 file changed together with its own test, as expected.
 
-Confidence is low: fewer than 25 source files reach 10 revisions in the window.
-
-Window: 180 days; a pair counts from 3 shared commits, since 7 source files reach 10 revisions; the floor rises to 10 when 25 do.
+Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do.
 
 ## What no test touches
 
@@ -104,7 +98,7 @@ No two parts export a helper that looks alike.
 
 ## Hand-authored
 
-People write .github/, assets/, design/, the repository root and site/; 3 writes with paths built at run time may land here.
+People write .github/, design/, the repository root and site/. The data in assets/ is written by no code this map names; 3 writes with paths built at run time may land here.
 
 ## Where to start
 
