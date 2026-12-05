@@ -9,7 +9,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "799ff9be3890e07299a6a04cc762f5e63189b357222ef442988bb89475e90693",
+          "hash": "c24bf9371ac98ad26e75a0e956a78e19c6a2a5c399b454c026e686a478d79d73",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -4333,6 +4333,26 @@
         },
         {
           "hash": "f251e736d8b7f057c4b39f6ed9e90de2d4bdbfbbead548c6fb4e4f6a978861f8",
+          "importNames": [
+            {
+              "form": "require",
+              "line": 21,
+              "names": [
+                {
+                  "name": "*"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/npm-launcher",
+              "specifier": "@mcptoolshop/npm-launcher/bin/mcptoolshop-launch.js",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "npm/package.json",
+              "purl": "pkg:npm/%40mcptoolshop/npm-launcher"
+            }
+          ],
           "path": "npm/bin/prism.js"
         },
         {
@@ -5445,10 +5465,62 @@
       "files": [
         {
           "hash": "baac8a54cc7b4cc3adeef49712958f774a1cda2b447ebf979ec30bdcb61e5f97",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "defineConfig"
+                }
+              ],
+              "purl": "pkg:npm/astro",
+              "specifier": "astro/config",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 4,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40tailwindcss/vite",
+              "specifier": "@tailwindcss/vite",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40astrojs/starlight"
+            },
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40tailwindcss/vite"
+            },
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/astro"
+            }
+          ],
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "0607a19c4f60b635244a906c7ad2424359b50e20c4a83bc140f202abce4a941e",
+          "hash": "c7c4430187f65ae5492eb9b95e4662ad80a1ec0e0a07c487461e14e709a3d466",
           "path": "site/package-lock.json"
         },
         {
@@ -5462,6 +5534,38 @@
         {
           "constantOnly": true,
           "hash": "ee756dfba4122d2acc94a39b2555d9f200fff56a87a8c0b10f9cd01df26a8b62",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "docsLoader"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight/loaders",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "docsSchema"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight/schema",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40astrojs/starlight"
+            }
+          ],
           "path": "site/src/content.config.ts"
         },
         {
@@ -5502,6 +5606,92 @@
         },
         {
           "hash": "391533713539035d3c92282579d43de0f137067867fdb502d7eaea3c74601d2a",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/BaseLayout.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 4,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/Hero.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 5,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/Section.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 6,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/FeatureGrid.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 7,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/DataTable.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 8,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/CodeCardGrid.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 9,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/ApiList.astro",
+              "typeOnly": false
+            }
+          ],
           "importOrder": [
             "site/src/styles/global.css",
             "site/src/site-config.ts"
@@ -5510,11 +5700,38 @@
             "site/src/site-config.ts",
             "site/src/styles/global.css"
           ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40mcptoolshop/site-theme"
+            }
+          ],
           "path": "site/src/pages/index.astro"
         },
         {
           "constantOnly": true,
           "hash": "caf8bcf54e88b4fd0157d03ba6578dd2da430be5ce0a81d41f64d62a6c0ec988",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "SiteConfig",
+                  "type": true
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme",
+              "typeOnly": true
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40mcptoolshop/site-theme"
+            }
+          ],
           "path": "site/src/site-config.ts"
         },
         {
@@ -5974,7 +6191,8 @@
           "importsFiles": [
             "specialist/probes/sycophancy_probes.py"
           ],
-          "path": "specialist/probes/test_sycophancy_probes.py"
+          "path": "specialist/probes/test_sycophancy_probes.py",
+          "pytestStyle": true
         },
         {
           "hash": "2274a99b0cd7b75bc865b9459846c3f6f104f7f8f5d67eab9d5d79656760610d",
@@ -6038,6 +6256,7 @@
             "src/prism/providers/ollama.py"
           ],
           "path": "tests/integration/test_citation_groundedness_ollama_live.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -6064,6 +6283,7 @@
             "src/prism/retrieval/oracle.py"
           ],
           "path": "tests/integration/test_citations.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -6084,7 +6304,8 @@
             "src/prism/providers/ollama.py",
             "src/prism/receipts/store.py"
           ],
-          "path": "tests/integration/test_compensate_after_verify.py"
+          "path": "tests/integration/test_compensate_after_verify.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -6096,7 +6317,8 @@
             "src/prism/cli/main.py",
             "src/prism/eval/corpus.py"
           ],
-          "path": "tests/integration/test_eval_family_ab_cli.py"
+          "path": "tests/integration/test_eval_family_ab_cli.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -6108,7 +6330,8 @@
             "src/prism/cli/main.py",
             "src/prism/eval/familygen.py"
           ],
-          "path": "tests/integration/test_eval_round_robin_cli.py"
+          "path": "tests/integration/test_eval_round_robin_cli.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -6130,6 +6353,7 @@
             "src/prism/receipts/store.py"
           ],
           "path": "tests/integration/test_eval_runner.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -6161,6 +6385,7 @@
             "src/prism/receipts/store.py"
           ],
           "path": "tests/integration/test_http.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -6174,6 +6399,7 @@
             "src/prism/providers/local_verifier.py"
           ],
           "path": "tests/integration/test_local_verifier_live.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -6192,7 +6418,8 @@
             "src/prism/receipts/store.py",
             "src/prism/retrieval/oracle.py"
           ],
-          "path": "tests/integration/test_meta_citations.py"
+          "path": "tests/integration/test_meta_citations.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -6214,7 +6441,8 @@
             "src/prism/core/types.py",
             "src/prism/providers/base.py"
           ],
-          "path": "tests/integration/test_sycophancy_panel_engine.py"
+          "path": "tests/integration/test_sycophancy_panel_engine.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -6258,7 +6486,8 @@
             "src/prism/providers/ollama.py",
             "src/prism/receipts/store.py"
           ],
-          "path": "tests/integration/test_verify_pipeline.py"
+          "path": "tests/integration/test_verify_pipeline.py",
+          "pytestStyle": true
         },
         {
           "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -6285,6 +6514,7 @@
             "src/prism/providers/base.py"
           ],
           "path": "tests/unit/test_active_probes.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -6294,6 +6524,7 @@
             "src/prism/http/errors.py"
           ],
           "path": "tests/unit/test_auth.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -6313,6 +6544,7 @@
             "src/prism/eval/sandbox.py"
           ],
           "path": "tests/unit/test_bigcodebench.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -6324,7 +6556,8 @@
             "src/prism/cli/main.py",
             "src/prism/core/routing.py"
           ],
-          "path": "tests/unit/test_bypass_safety.py"
+          "path": "tests/unit/test_bypass_safety.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -6337,7 +6570,8 @@
           "importsFiles": [
             "src/prism/core/citations.py"
           ],
-          "path": "tests/unit/test_citation_spotlight.py"
+          "path": "tests/unit/test_citation_spotlight.py",
+          "pytestStyle": true
         },
         {
           "hash": "a3f4f5d24a8aa5da04ed165dc96de91487b5ecd999ce86616db771b1b7849e26",
@@ -6345,6 +6579,7 @@
             "src/prism/core/citations.py"
           ],
           "path": "tests/unit/test_citations.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -6362,6 +6597,7 @@
             "src/prism/receipts/store.py"
           ],
           "path": "tests/unit/test_cli.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -6378,7 +6614,8 @@
             "src/prism/cli/main.py",
             "src/prism/probes/sycophancy.py"
           ],
-          "path": "tests/unit/test_cli_probe_sycophancy.py"
+          "path": "tests/unit/test_cli_probe_sycophancy.py",
+          "pytestStyle": true
         },
         {
           "hash": "6854787672b739887717a1b2edd9353fa91c4b58f44b9cec927bd74e83bf2004",
@@ -6388,6 +6625,7 @@
             "src/prism/eval/benchmarks/harness.py"
           ],
           "path": "tests/unit/test_codejudgebench.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -6405,7 +6643,8 @@
             "src/prism/eval/container_sandbox.py",
             "src/prism/eval/familygen.py"
           ],
-          "path": "tests/unit/test_container_sandbox.py"
+          "path": "tests/unit/test_container_sandbox.py",
+          "pytestStyle": true
         },
         {
           "hash": "7e8f1eb4308ef297674a26a3313624e6cb1ce9b499031641aa269015ee541b0f",
@@ -6421,7 +6660,8 @@
             "src/prism/providers/base.py",
             "src/prism/receipts/store.py"
           ],
-          "path": "tests/unit/test_engine.py"
+          "path": "tests/unit/test_engine.py",
+          "pytestStyle": true
         },
         {
           "hash": "de9a909bce814725f40e43faf2e6acd27e96e4d1c41364ea2e9813fbf0712acc",
@@ -6431,7 +6671,8 @@
             "src/prism/eval/corpus.py",
             "src/prism/eval/runner.py"
           ],
-          "path": "tests/unit/test_eval_calibrate.py"
+          "path": "tests/unit/test_eval_calibrate.py",
+          "pytestStyle": true
         },
         {
           "hash": "9407679ce69f02b587361506c667f4d754cb3e57571a598eee7ae623e40cd007",
@@ -6439,6 +6680,7 @@
             "src/prism/eval/corpus.py"
           ],
           "path": "tests/unit/test_eval_corpus.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -6454,6 +6696,7 @@
             "src/prism/eval/harvest.py"
           ],
           "path": "tests/unit/test_eval_harvest.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -6461,7 +6704,8 @@
           "importsFiles": [
             "src/prism/eval/metrics.py"
           ],
-          "path": "tests/unit/test_eval_metrics.py"
+          "path": "tests/unit/test_eval_metrics.py",
+          "pytestStyle": true
         },
         {
           "hash": "ecdefb5cded519c1c8fb7a3d63ad51b6d06f7c0e4e4fe4a72e97337142146799",
@@ -6471,7 +6715,8 @@
             "src/prism/eval/report.py",
             "src/prism/eval/runner.py"
           ],
-          "path": "tests/unit/test_eval_report.py"
+          "path": "tests/unit/test_eval_report.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -6501,6 +6746,7 @@
             "src/prism/eval/metrics.py"
           ],
           "path": "tests/unit/test_eval_stats.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -6516,7 +6762,8 @@
             "src/prism/eval/livecodebench.py",
             "src/prism/eval/sandbox.py"
           ],
-          "path": "tests/unit/test_failure_signature.py"
+          "path": "tests/unit/test_failure_signature.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -6538,7 +6785,8 @@
             "src/prism/eval/corpus.py",
             "src/prism/eval/familyab.py"
           ],
-          "path": "tests/unit/test_familyab.py"
+          "path": "tests/unit/test_familyab.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -6567,7 +6815,8 @@
             "src/prism/eval/familygen.py",
             "src/prism/eval/livecodebench.py"
           ],
-          "path": "tests/unit/test_familygen.py"
+          "path": "tests/unit/test_familygen.py",
+          "pytestStyle": true
         },
         {
           "hash": "0f04dbc6220eb6dfed661f27be730ab03ed8fa63326e8e31faaf83607afa3c9a",
@@ -6575,7 +6824,8 @@
             "src/prism/core/types.py",
             "src/prism/lenses/base.py"
           ],
-          "path": "tests/unit/test_lenses.py"
+          "path": "tests/unit/test_lenses.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -6596,6 +6846,7 @@
             "src/prism/eval/sandbox.py"
           ],
           "path": "tests/unit/test_livecodebench.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -6621,6 +6872,7 @@
             "src/prism/providers/local_verifier.py"
           ],
           "path": "tests/unit/test_local_verifier.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -6633,6 +6885,7 @@
             "src/prism/mcp/server.py"
           ],
           "path": "tests/unit/test_mcp.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -6650,7 +6903,8 @@
           "importsFiles": [
             "src/prism/eval/mutate.py"
           ],
-          "path": "tests/unit/test_mutate.py"
+          "path": "tests/unit/test_mutate.py",
+          "pytestStyle": true
         },
         {
           "hash": "3ddf4ea62b31b037d9b354cd682f93e168ae88216a4daaaa764904eb409633b9",
@@ -6658,7 +6912,8 @@
             "src/prism/core/types.py",
             "src/prism/lenses/nli.py"
           ],
-          "path": "tests/unit/test_nli.py"
+          "path": "tests/unit/test_nli.py",
+          "pytestStyle": true
         },
         {
           "hash": "eb238fe5a7797327c31eb37163c8329feb677a51961b1fa100768d348f616bd0",
@@ -6668,6 +6923,7 @@
             "src/prism/core/types.py"
           ],
           "path": "tests/unit/test_observability.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -6703,6 +6959,7 @@
             "src/prism/providers/openrouter.py"
           ],
           "path": "tests/unit/test_openrouter.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -6730,7 +6987,8 @@
             "src/prism/core/types.py",
             "src/prism/retrieval/oracle.py"
           ],
-          "path": "tests/unit/test_oracle.py"
+          "path": "tests/unit/test_oracle.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -6744,7 +7002,8 @@
             "src/prism/eval/familygen.py",
             "src/prism/eval/problem_select.py"
           ],
-          "path": "tests/unit/test_problem_select.py"
+          "path": "tests/unit/test_problem_select.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -6767,6 +7026,7 @@
             "src/prism/providers/openai.py"
           ],
           "path": "tests/unit/test_providers.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -6779,6 +7039,7 @@
             "src/prism/eval/realbug.py"
           ],
           "path": "tests/unit/test_realbug.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -6791,6 +7052,7 @@
             "src/prism/receipts/store.py"
           ],
           "path": "tests/unit/test_receipts.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -6817,7 +7079,8 @@
             "src/prism/core/types.py",
             "src/prism/retrieval/oracle.py"
           ],
-          "path": "tests/unit/test_retrieval.py"
+          "path": "tests/unit/test_retrieval.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -6832,6 +7095,7 @@
             "src/prism/providers/openai.py"
           ],
           "path": "tests/unit/test_routing.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -6857,6 +7121,7 @@
             "src/prism/providers/anthropic.py"
           ],
           "path": "tests/unit/test_routing_config.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -6866,6 +7131,7 @@
             "src/prism/core/types.py"
           ],
           "path": "tests/unit/test_routing_same_family_bypass.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -6883,7 +7149,8 @@
           "importsFiles": [
             "src/prism/eval/sandbox.py"
           ],
-          "path": "tests/unit/test_sandbox.py"
+          "path": "tests/unit/test_sandbox.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -6902,7 +7169,8 @@
           "importsFiles": [
             "src/prism/security/normalize.py"
           ],
-          "path": "tests/unit/test_security_normalize.py"
+          "path": "tests/unit/test_security_normalize.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -6917,7 +7185,8 @@
           "importsFiles": [
             "src/prism/security/spotlight.py"
           ],
-          "path": "tests/unit/test_security_spotlight.py"
+          "path": "tests/unit/test_security_spotlight.py",
+          "pytestStyle": true
         },
         {
           "hash": "32f88ed4df88c636e40b6e65f813bc7841ada60b0d0591632ded5200bd2f322a",
@@ -6928,6 +7197,7 @@
             "src/prism/receipts/store.py"
           ],
           "path": "tests/unit/test_signing.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -6936,6 +7206,7 @@
             "src/prism/core/stripping.py"
           ],
           "path": "tests/unit/test_stripping.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -6945,6 +7216,7 @@
             "src/prism/core/types.py"
           ],
           "path": "tests/unit/test_submodularity.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -6974,6 +7246,7 @@
             "src/prism/providers/sycophancy.py"
           ],
           "path": "tests/unit/test_sycophancy.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -6997,6 +7270,7 @@
             "src/prism/core/types.py"
           ],
           "path": "tests/unit/test_sycophancy_panel.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -7013,6 +7287,7 @@
             "src/prism/receipts/store.py"
           ],
           "path": "tests/unit/test_verifier_registry_surfaces.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -7021,6 +7296,7 @@
             "src/prism/http/webhook.py"
           ],
           "path": "tests/unit/test_webhook.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         }
       ],
@@ -8109,9 +8385,9 @@
       "to": "servers"
     }
   ],
-  "engine": "1.26.0",
+  "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "025f4b6806788b1a79701f89954c447efb989cd4",
+    "commit": "1683402fa08259695c0afc3c44caca6857f642a9",
     "tracked": 330
   },
   "landings": [
@@ -8513,7 +8789,100 @@
       "writers": []
     }
   ],
+  "manifests": [
+    {
+      "name": "@mcptoolshop/prism-verify",
+      "path": "npm/package.json",
+      "role": "installed",
+      "roleFrom": "door Release, job npm, step Publish wrapper with provenance (OIDC trusted publisher): npm install in npm",
+      "version": "1.7.1"
+    },
+    {
+      "name": "site",
+      "path": "site/package.json",
+      "private": true,
+      "role": "installed",
+      "roleFrom": "door Deploy site to GitHub Pages, job build, step Install site dependencies: npm ci in site",
+      "version": "0.0.1"
+    }
+  ],
   "overlaps": [],
+  "packageDependencies": [
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "npm/package.json",
+      "name": "@mcptoolshop/npm-launcher",
+      "purl": "pkg:npm/%40mcptoolshop/npm-launcher",
+      "range": "^1.0.0",
+      "unknown": "no lockfile",
+      "version": null
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "@astrojs/starlight",
+      "purl": "pkg:npm/%40astrojs/starlight",
+      "range": "^0.42.1",
+      "version": "0.42.1",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "@mcptoolshop/site-theme",
+      "purl": "pkg:npm/%40mcptoolshop/site-theme",
+      "range": "^2.2.0",
+      "version": "2.2.0",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "@tailwindcss/vite",
+      "purl": "pkg:npm/%40tailwindcss/vite",
+      "range": "^4.2.0",
+      "version": "4.3.3",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "astro",
+      "purl": "pkg:npm/astro",
+      "range": "^7.3.3",
+      "version": "7.4.13",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "tailwindcss",
+      "purl": "pkg:npm/tailwindcss",
+      "range": "^4.2.0",
+      "version": "4.3.3",
+      "versionFrom": "site/package-lock.json"
+    }
+  ],
+  "packageFacts": 1,
+  "packagesPublished": [
+    {
+      "doors": [
+        "Release"
+      ],
+      "how": "named by the publish",
+      "manifest": "npm/package.json",
+      "name": "@mcptoolshop/prism-verify",
+      "purl": "pkg:npm/%40mcptoolshop/prism-verify",
+      "repository": "https://github.com/mcp-tool-shop-org/prism-verify",
+      "version": "1.7.1"
+    }
+  ],
   "submodules": [],
   "symlinks": [],
   "testFiles": 63,

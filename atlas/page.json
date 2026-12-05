@@ -118,108 +118,33 @@
   "changes": {
     "fileCounts": {
       "added": 0,
+      "assigned": 0,
       "changed": 2,
       "moved": 0,
-      "parts": 1,
-      "removed": 0
+      "parts": 2,
+      "removed": 0,
+      "unassigned": 0
     },
     "items": [
       {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-10-15; 2 files changed content.",
+        "sentence": "Nothing structural changed since 2026-11-11; 2 files changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "551c1633abfa3d39e7e1480c2bc9cb5ccdb8de14",
-      "generatedAt": "2026-10-15T01:17:07.097Z"
+      "commit": "025f4b6806788b1a79701f89954c447efb989cd4",
+      "generatedAt": "2026-11-11T22:29:01.985Z"
     },
     "unchanged": true
   },
-  "changesTogether": [
-    {
-      "a": "src/prism/providers/ollama.py",
-      "b": "src/prism/providers/openai.py",
-      "either": 6,
-      "partLabels": [
-        "providers",
-        "providers"
-      ],
-      "parts": [
-        "providers",
-        "providers"
-      ],
-      "relation": "inside",
-      "shared": 5
-    },
-    {
-      "a": "src/prism/receipts/store.py",
-      "b": "tests/unit/test_receipts.py",
-      "either": 12,
-      "partLabels": [
-        "receipts",
-        "tests"
-      ],
-      "parts": [
-        "receipts",
-        "tests"
-      ],
-      "relation": "b-imports-a",
-      "shared": 9
-    },
-    {
-      "a": "src/prism/http/app.py",
-      "b": "tests/integration/test_http.py",
-      "either": 8,
-      "partLabels": [
-        "servers",
-        "tests"
-      ],
-      "parts": [
-        "servers",
-        "tests"
-      ],
-      "relation": "b-imports-a",
-      "shared": 6
-    },
-    {
-      "a": "src/prism/providers/anthropic.py",
-      "b": "src/prism/providers/openai.py",
-      "either": 6,
-      "partLabels": [
-        "providers",
-        "providers"
-      ],
-      "parts": [
-        "providers",
-        "providers"
-      ],
-      "relation": "inside",
-      "shared": 4
-    },
-    {
-      "a": "src/prism/providers/anthropic.py",
-      "b": "src/prism/providers/ollama.py",
-      "either": 7,
-      "partLabels": [
-        "providers",
-        "providers"
-      ],
-      "parts": [
-        "providers",
-        "providers"
-      ],
-      "relation": "inside",
-      "shared": 4
-    }
-  ],
+  "changesTogether": [],
   "changesTogetherNote": [
     "1 file changed together with its own test, as expected.",
-    "Confidence is low: fewer than 25 source files reach 10 revisions in the window.",
-    "Window: 180 days; a pair counts from 3 shared commits, since 7 source files reach 10 revisions; the floor rises to 10 when 25 do."
+    "Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 1,
-  "commit": "025f4b6806788b1a79701f89954c447efb989cd4",
+  "commit": "1683402fa08259695c0afc3c44caca6857f642a9",
   "defaultBranch": "main",
   "derived": "18 parts, mostly Python (200 files), JavaScript (6), CSS (2), TypeScript (2) and Astro (1). Work enters through 5 doors; CI and Release each reach 9 parts, and CI is followed because a pull request goes through it. It publishes to PyPI and @mcptoolshop/prism-verify to npm. It deploys a site to GitHub Pages. People run prism.",
   "doors": [
@@ -601,7 +526,7 @@
       "to": "receipts"
     }
   ],
-  "engine": "1.26.0",
+  "engine": "1.28.0",
   "generated": [
     {
       "into": true,
@@ -685,7 +610,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-11-11T22:29:01.985Z",
+  "generatedAt": "2026-12-05T18:19:20.146Z",
   "limits": [
     "2 import sites name a path outside this repository, so what they load is not followed.",
     "3 writes and 5 reads use paths built at run time and are not named here.",
