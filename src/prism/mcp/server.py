@@ -29,7 +29,7 @@ def create_server() -> Any:
     """Create the MCP server with verify and replay tools."""
     try:
         from mcp.server import Server
-        from mcp.types import TextContent, Tool
+        from mcp.types import TextContent, Tool, ToolAnnotations
     except ImportError:
         print("Error: mcp package not installed. Install with: pip install prism-verify[mcp]",
               file=sys.stderr)
@@ -48,6 +48,24 @@ def create_server() -> Any:
                     "Verify an artifact against intent using family-different multi-lens "
                     "adjudication. Returns verdict (accept/revise/refuse/escalate), "
                     "confidence, findings, and a signed replayable receipt."
+                ),
+                # Hints audited against _handle_verify -> engine.verify (see store.py /
+                # setup.py). All four are declared explicitly (no defaulted-None) so a client
+                # never has to guess a hint. verify is a VERIFICATION/EXECUTION tool:
+                #   readOnlyHint=False  -> it WRITES: engine.verify persists a signed receipt
+                #                          via ReceiptStore.create_receipt (SQLite INSERT).
+                #   destructiveHint=False -> that write is purely ADDITIVE (a new receipt row,
+                #                          new ULID id); it never deletes or overwrites existing
+                #                          state. (Meaningful because readOnlyHint is False.)
+                #   idempotentHint=False -> each call mints a fresh receipt id and re-runs the
+                #                          adjudication, so repeating it has additional effects.
+                #   openWorldHint=True  -> it routes to external LLM providers over HTTP
+                #                          (anthropic/openai/google/openrouter), an open system.
+                annotations=ToolAnnotations(
+                    readOnlyHint=False,
+                    destructiveHint=False,
+                    idempotentHint=False,
+                    openWorldHint=True,
                 ),
                 inputSchema={
                     "type": "object",
@@ -97,6 +115,21 @@ def create_server() -> Any:
                 description=(
                     "Replay a verification receipt by ID. "
                     "Returns the full receipt with signature validation."
+                ),
+                # Hints audited against _handle_replay -> ReceiptStore.get_receipt +
+                # verify_signature. Both are SELECT-only reads plus a LOCAL cryptographic
+                # signature check; zero subprocess, filesystem write, DB mutation, or network:
+                #   readOnlyHint=True   -> genuinely read-only (no INSERT/DELETE, no writes).
+                #   destructiveHint=False -> no mutation at all (read-only path).
+                #   idempotentHint=True -> replaying the same id returns the same result with
+                #                          no additional effect on state.
+                #   openWorldHint=False -> fully closed: reads the local receipts DB and
+                #                          verifies the signature in-process, no external calls.
+                annotations=ToolAnnotations(
+                    readOnlyHint=True,
+                    destructiveHint=False,
+                    idempotentHint=True,
+                    openWorldHint=False,
                 ),
                 inputSchema={
                     "type": "object",
