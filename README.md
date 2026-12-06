@@ -14,6 +14,8 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License"></a>
 </p>
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/mcp-tool-shop-org/prism-verify)](https://m8ven.ai/mcp/mcp-tool-shop-org/prism-verify?s=readme)
+
 # 
 
 Runtime adjudication service for agent workflows. Family-different, reasoning-stripped, multi-lens verification with replayable receipts — for code, tool-calls, citations, and response **sycophancy**. **[Landing page &amp; handbook →](https://mcp-tool-shop-org.github.io/prism-verify/)**
