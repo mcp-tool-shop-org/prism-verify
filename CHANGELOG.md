@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.2] - 2026-12-06
+
+### Fixed
+- Added behavior-accurate 4-hint MCP `ToolAnnotations` on `verify` and `replay` tools ([#33](https://github.com/mcp-tool-shop-org/prism-verify/pull/33)).
+- Added M8ven Live Score badge ([#32](https://github.com/mcp-tool-shop-org/prism-verify/pull/32)), resolved `site/` dependency advisories ([#30](https://github.com/mcp-tool-shop-org/prism-verify/pull/30)), pinned `pypa/gh-action-pypi-publish` to `v1.14.3`, and pinned Atlas 1.28.0 ([#31](https://github.com/mcp-tool-shop-org/prism-verify/pull/31)).
+
 ## [1.7.1] - 2026-10-14
 
 ### Fixed
