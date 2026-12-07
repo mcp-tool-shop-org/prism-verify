@@ -13,6 +13,7 @@
   <a href="https://mcp-tool-shop-org.github.io/prism-verify/handbook/"><img src="https://img.shields.io/badge/Handbook-docs-22d3ee" alt="Handbook"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/mcp-tool-shop-org/prism-verify"><img src="https://api.scorecard.dev/projects/github.com/mcp-tool-shop-org/prism-verify/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://www.bestpractices.dev/projects/17701"><img src="https://www.bestpractices.dev/projects/17701/badge" alt="OpenSSF Best Practices"></a>
 </p>
 
 [![M8ven Score](https://m8ven.ai/badge/mcp/mcp-tool-shop-org/prism-verify)](https://m8ven.ai/mcp/mcp-tool-shop-org/prism-verify?s=readme)
