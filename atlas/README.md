@@ -1,26 +1,40 @@
 # prism-verify: how it works
 
-Mapped at 2026-12-05 from commit 1683402 by Atlas 1.28.0.
+Mapped at 2026-12-07 from commit 4a46a2d by Atlas 1.28.0.
 
 ## What this is
 
-18 parts, mostly Python (200 files), JavaScript (6), CSS (2), TypeScript (2) and Astro (1). Work enters through 5 doors; CI and Release each reach 9 parts, and CI is followed because a pull request goes through it. It publishes to PyPI and @mcptoolshop/prism-verify to npm. It deploys a site to GitHub Pages. People run prism.
+19 parts, mostly Python (206 files), JavaScript (6), CSS (2), TypeScript (2) and Astro (1). Work enters through 6 doors; the busiest is CI, which reaches 10 parts. It publishes to PyPI and @mcptoolshop/prism-verify to npm. It deploys a site to GitHub Pages. People run prism.
 
-## What changed since 2026-11-11 (025f4b6)
+## What changed since 2026-12-05 (1683402)
 
-Nothing structural changed since 2026-11-11; 2 files changed content.
+- fuzz now imports core.
+- fuzz now imports lenses.
+- fuzz now imports receipts.
+- And 2 more new imports between parts.
+- CI's push trigger now also names `fuzz/**` and `uv.lock`.
+- CI now also checks fuzz/.
+- Release now also starts when a tag matching `v*` is pushed.
+- And 1 more change to a door.
+- CHANGELOG.md is now read by .github/workflows/release.yml.
+- fuzz/ is now read by scripts/verify.py.
+- fuzz/corpus/security/03_trojan_bidi.seed is now read by tests/test_fuzz_harnesses.py.
+- And 2 more new writers and readers of places.
+- fuzz is a new part, drawn from `fuzz/**`.
+- 38 files added and 16 changed content, across 10 parts.
 
 ## What comes in
 
-1. **CI.** On a pull request; on a push touching 9 paths; or by hand. Runs tests/; checks src/.
-2. **Release.** When a release is published; or by hand. Checks npm/bin/prism.js and src/prism/. On a run by hand with tag false, it also builds src/prism/__main__.py.
+1. **CI.** On a pull request; on a push touching 11 paths; or by hand. Runs tests/; checks fuzz/ and src/.
+2. **Release.** When a tag matching `v*` is pushed; when a release is published; or by hand. Runs src/prism/__main__.py; checks npm/bin/prism.js. On a release event or by hand, it also checks src/prism/.
 3. **Deploy site to GitHub Pages.** On a push to main touching 2 paths; or by hand. Runs site/astro.config.mjs and site/src/.
-4. **prism** (a command people run, from pyproject.toml). Runs src/prism/cli/main.py.
-5. **prism** (a command people run, from npm/package.json). Runs npm/bin/prism.js.
+4. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`23 5 * * 2`), Tuesday at 05:23 UTC; or by hand. Runs no file this map can see.
+5. **prism** (a command people run, from pyproject.toml). Runs src/prism/cli/main.py.
+6. **prism** (a command people run, from npm/package.json). Runs npm/bin/prism.js.
 
 ## What happens through CI
 
-1. The workflow runs tests/ in tests; it checks src/ (8 parts).
+1. The workflow runs tests/ in tests; it checks fuzz/ in fuzz and src/ (8 parts).
 2. It writes to eval/corpus-familyab-v3/, which is not tracked.
 3. It uploads coverage to Codecov.
 
@@ -30,9 +44,11 @@ CI writes only to eval/corpus-familyab-v3/, which is not tracked.
 
 ## The other doors
 
-**Release** checks npm/bin/prism.js and src/prism/, publishes to PyPI and @mcptoolshop/prism-verify to npm, and builds src/prism/__main__.py into binaries for darwin-arm64, linux-x64 and win-x64 and uploads them to the release.
+**Release** runs src/prism/__main__.py, checks npm/bin/prism.js, checks src/prism/ on a release event or by hand, creates a GitHub release, publishes to PyPI on a release event or by hand, and publishes @mcptoolshop/prism-verify to npm on a release event.
 
 **Deploy site to GitHub Pages** runs site/astro.config.mjs and site/src/, and deploys the site.
+
+**OpenSSF Scorecard** runs no file this map can see and uploads a SARIF report to code scanning.
 
 **prism** (a command people run, from pyproject.toml) runs src/prism/cli/main.py and reaches core, eval-harness, lenses, probes, providers, receipts and servers.
 
@@ -40,13 +56,13 @@ CI writes only to eval/corpus-familyab-v3/, which is not tracked.
 
 ## What breaks what
 
-- **core** is imported by 6 parts (cli, eval-harness, lenses, providers, receipts, servers), and by 1 more only from tests; it sits on the path of 3 doors.
+- **core** is imported by 7 parts (cli, eval-harness, fuzz, lenses, providers, receipts, servers), and by 1 more only from tests; it sits on the path of 3 doors.
 - **providers** is imported by 5 parts (cli, core, eval-harness, lenses, probes), and by 1 more only from tests; it sits on the path of 3 doors.
+- **receipts** is imported by 4 parts (cli, core, fuzz, servers), and by 1 more only from tests; it sits on the path of 3 doors.
 - **eval-harness** is imported by 3 parts (cli, core, eval), and by 1 more only from tests; it sits on the path of 3 doors.
-- **receipts** is imported by 3 parts (cli, core, servers), and by 1 more only from tests; it sits on the path of 3 doors.
-- **lenses** is imported by 1 part (core), and by 1 more only from tests; it sits on the path of 3 doors.
+- **lenses** is imported by 2 parts (core, fuzz), and by 1 more only from tests; it sits on the path of 3 doors.
+- **servers** is imported by 2 parts (cli, fuzz), and by 1 more only from tests; it sits on the path of 3 doors.
 - **probes** is imported by 1 part (cli), and by 1 more only from tests; it sits on the path of 3 doors.
-- **servers** is imported by 1 part (cli), and by 1 more only from tests; it sits on the path of 3 doors.
 - **cli** is imported only from tests, by 1 part (tests), and sits on the path of 3 doors.
 
 ## What tends to change together

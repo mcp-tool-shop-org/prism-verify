@@ -124,19 +124,26 @@ def assert_safe_url(url: str, *, resolver: Resolver | None = None) -> list[str]:
     Raises ``WebhookError`` on a non-https scheme, an unresolvable host, or ANY resolved address in
     a loopback / private / link-local / metadata range (IPv4 and IPv6).
     """
-    parsed = urlparse(url)
+    try:
+        parsed = urlparse(url)
+        port = parsed.port or 443
+    except ValueError as exc:
+        raise WebhookError(f"webhook URL is malformed: {exc}") from exc
     if parsed.scheme != "https":
         raise WebhookError("webhook URL must use https")
     host = parsed.hostname
     if not host:
         raise WebhookError("webhook URL has no host")
     resolve = resolver or _default_resolver
-    addresses = list(resolve(host, parsed.port or 443))
+    addresses = list(resolve(host, port))
     if not addresses:
         raise WebhookError(f"webhook host {host!r} did not resolve")
     safe: list[str] = []
     for raw in addresses:
-        ip = ipaddress.ip_address(raw)
+        try:
+            ip = ipaddress.ip_address(raw)
+        except ValueError as exc:
+            raise WebhookError(f"webhook host resolved to an invalid address: {raw!r}") from exc
         if _is_blocked_ip(ip):
             raise WebhookError(f"webhook host resolves to a blocked address: {ip}")
         safe.append(str(ip))

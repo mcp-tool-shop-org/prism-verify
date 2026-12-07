@@ -1,86 +1,97 @@
 name: Release
 
-# On a published GitHub Release this:
-#   1. publishes the Python package to PyPI via Trusted Publishing (OIDC, no token),
-#   2. builds PyInstaller binaries for each platform + uploads them (+ checksums) to the release,
-#   3. publishes the @mcptoolshop/prism-verify npm wrapper (the npm-launcher) via Trusted Publishing.
+# Immutable-release-compatible two-stage release pipeline (preserving workflow filename
+# `release.yml` and name `Release` for PyPI + npm OIDC Trusted Publisher bindings):
 #
-# Org rule: publish workflows fire on `release: published` only. The repo has three workflow files
-# — ci.yml + this release.yml (the org 2-workflow CI/publish pair), plus pages.yml. pages.yml is the
-# accepted GitHub-Pages-deploy exception to the 2-workflow cap: a site deploy is a recognized
-# pattern and it is paths-gated to `site/**`, so it does not count against the CI/publish budget.
-# The cross-OS binary matrix (macos/windows) is the explicit-request exception to the
-# "1 OS / no macos" rule — the npm launcher distributes platform binaries, which requires it.
+#   Stage 1 (`push: tags: ['v*']`, or `workflow_dispatch` with `mode=draft`):
+#     1. Verifies the tag matches pyproject.toml, src/prism/__init__.py, and npm/package.json
+#        (and npm/bin/prism.js has no hardcoded version literal).
+#     2. Builds PyInstaller binaries for linux-x64, darwin-arm64, and win-x64.exe from the
+#        frozen uv.lock dependency set.
+#     3. Generates checksums-<version>.txt, attests all release artifacts via
+#        actions/attest-build-provenance (SLSA / Sigstore), stages
+#        prism-verify-<version>.sigstore.json, and creates a DRAFT GitHub Release with all
+#        5 assets attached atomically (never uploads to an already-published immutable release).
 #
-# First PyPI publish needs a PyPI *pending publisher* (project prism-verify, workflow release.yml;
-# environment left "(Any)" — these jobs declare no GH environment). First npm publish needs a
-# placeholder publish + a Trusted Publisher on npmjs.com for @mcptoolshop/prism-verify
-# (workflow release.yml).
+#   Stage 2 (`release: types: [published]` — fired when a maintainer promotes the draft via
+#   `gh release edit v<version> --draft=false`, or `workflow_dispatch` with `mode=pypi-only`):
+#     1. Publishes the Python sdist + wheel to PyPI via Trusted Publishing (OIDC, PEP 740).
+#     2. Verifies all 5 release assets exist on the published immutable GitHub Release, then
+#        publishes @mcptoolshop/prism-verify to npm via Trusted Publishing (OIDC + provenance)
+#        using Node 24's bundled npm >= 11.5 and the committed npm/package-lock.json (`npm ci`).
 
 on:
+  push:
+    tags: ["v*"]
   release:
     types: [published]
   workflow_dispatch:
     inputs:
       tag:
-        description: >-
-          Re-publish an existing release tag (e.g. v1.7.0) to PyPI only. The PyPI job checks out
-          that tag and builds it with this workflow; the binaries and npm jobs are skipped. Leave
-          empty to run every job against the dispatched ref, as before.
-        required: false
+        description: "Existing release tag (e.g. v1.7.3) to run against"
+        required: true
         type: string
+      mode:
+        description: "Stage to run: pypi-only (re-publish existing tag to PyPI) or draft (build binaries + create draft release)"
+        required: false
+        default: "pypi-only"
+        type: choice
+        options:
+          - pypi-only
+          - draft
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false # never cancel an in-flight publish
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ inputs.tag || github.event.release.tag_name || github.ref }}
+  cancel-in-progress: false # never cancel an in-flight release or publish
+
+env:
+  TAG: ${{ inputs.tag || github.event.release.tag_name || github.ref_name }}
 
 jobs:
-  pypi:
-    name: Publish to PyPI (Trusted Publishing)
+  verify:
+    name: Verify tag and versions
+    if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'draft') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
-      id-token: write # OIDC handshake for PyPI Trusted Publishing — the only auth needed
-    timeout-minutes: 15
+      contents: read
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.tag || github.ref }}
+          ref: ${{ env.TAG }}
+          persist-credentials: false
 
-      - name: Verify the tag matches pyproject version
-        env:
-          INPUT_TAG: ${{ inputs.tag }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Verify lockstep versions match release tag
         run: |
-          REF="${INPUT_TAG:-$GITHUB_REF_NAME}"
-          TAG="${REF#v}"
-          PKG=$(grep -m1 '^version = ' pyproject.toml | sed -E 's/version = "(.*)"/\1/')
-          echo "tag=${TAG} pyproject=${PKG}"
-          if [ "${TAG}" != "${PKG}" ]; then
-            echo "::error::release tag ${TAG} does not match pyproject version ${PKG}"
+          set -euo pipefail
+          TAG_VER="${TAG#v}"
+          PY_VER=$(grep -m1 '^version = ' pyproject.toml | sed -E 's/version = "(.*)"/\1/')
+          INIT_VER=$(grep -m1 '^__version__ = ' src/prism/__init__.py | sed -E 's/__version__ = "(.*)"/\1/')
+          NPM_VER=$(node -p "require('./npm/package.json').version")
+          echo "tag=${TAG_VER} pyproject=${PY_VER} init=${INIT_VER} npm=${NPM_VER}"
+          if [ "${TAG_VER}" != "${PY_VER}" ] || [ "${TAG_VER}" != "${INIT_VER}" ] || [ "${TAG_VER}" != "${NPM_VER}" ]; then
+            echo "::error::Version mismatch across tag/pyproject/init/npm"
             exit 1
           fi
 
-      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
-
-      - name: Build sdist + wheel
-        run: uv build
-
-      - name: Check distribution metadata
-        run: uvx twine check dist/*
-
-      - name: Publish to PyPI
-        # Trusted Publishing: no token. PEP 740 attestations are on by default (action >= v1.11.0).
-        # SHA-pinned (DOC-B-003): this step runs in the id-token:write PyPI-OIDC job — a mutable tag
-        # on a publish step is a supply-chain risk, so pin the exact commit the version tag points to.
-        # v1.14.2 carries Twine 7, which accepts core metadata 2.5 (what current hatchling writes);
-        # v1.14.0 refused the 1.7.0 wheel with "'2.5' is not a valid metadata version".
-        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+      - name: Verify npm launcher derives version dynamically
+        run: |
+          set -euo pipefail
+          node --check npm/bin/prism.js
+          if grep -E 'version:\s*"[0-9]' npm/bin/prism.js; then
+            echo "::error::npm/bin/prism.js hard-codes a version literal — must derive from package.json"
+            exit 1
+          fi
 
   build-binaries:
     name: Build PyInstaller binary (${{ matrix.target }})
-    if: ${{ !inputs.tag }} # a PyPI-only re-publish skips the binaries and npm
+    needs: verify
     strategy:
       fail-fast: false # one OS's failure must not cancel the others
       matrix:
@@ -97,22 +108,29 @@ jobs:
             ext: ".exe"
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: uv python install 3.12
-      - run: uv venv
 
-      - name: Install prism + PyInstaller
-        # Bundle the [http] extra so the binary covers the CLI + local (Ollama) verification + the
-        # HTTP service + citation verification. Hosted-provider SDKs come with the PyPI install.
-        run: uv pip install ".[http]" "pyinstaller>=6.9.0"
+      - name: Install locked prism[http] + PyInstaller
+        # Sync the locked [http] extra from uv.lock so the binary bundles the exact audited
+        # CLI + local (Ollama) verification + HTTP service + citation verification closure.
+        run: |
+          uv sync --frozen --python 3.12 --extra http
+          uv pip install --python .venv "pyinstaller>=6.9.0"
 
       - name: Build binary
         shell: bash
         run: |
-          VERSION=${GITHUB_REF_NAME#v}
-          uv run pyinstaller --onefile --name prism --console \
+          set -euo pipefail
+          VERSION="${TAG#v}"
+          uv run --no-sync pyinstaller --onefile --name prism --console \
             --collect-submodules prism \
             --collect-submodules pydantic \
             --copy-metadata prism-verify \
@@ -125,19 +143,31 @@ jobs:
         shell: bash
         run: dist/${{ env.ASSET_NAME }} --version
 
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: binary-${{ matrix.target }}
           path: dist/${{ env.ASSET_NAME }}
+          if-no-files-found: error
+          retention-days: 7
 
-  release-binaries:
-    name: Upload binaries + checksums to the release
+  draft-release:
+    name: Attest artifacts and create draft GitHub Release
     needs: build-binaries
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
-      contents: write # upload assets to the release
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: artifacts
           merge-multiple: true
@@ -145,67 +175,183 @@ jobs:
       - name: Generate checksums
         shell: bash
         run: |
-          VERSION=${GITHUB_REF_NAME#v}
+          set -euo pipefail
+          VERSION="${TAG#v}"
           cd artifacts
-          sha256sum * > "checksums-${VERSION}.txt"
+          sha256sum "prism-${VERSION}-"* > "checksums-${VERSION}.txt"
           cat "checksums-${VERSION}.txt"
 
-      # SHA-pinned (DOC-B-003): third-party action in a contents:write job — pin the exact commit
-      # the v3 tag points to so a re-tag of the upstream cannot silently change what runs here.
-      - uses: softprops/action-gh-release@b4309332981a82ec1c5618f44dd2e27cc8bfbfda # v3.0.0
+      - name: Attest binaries and checksums (SLSA / Sigstore provenance)
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          files: artifacts/*
+          subject-path: artifacts/*
+
+      - name: Stage Sigstore attestation bundle for release
+        env:
+          BUNDLE_PATH: ${{ steps.attest.outputs.bundle-path }}
+        run: |
+          set -euo pipefail
+          VERSION="${TAG#v}"
+          if [ -z "${BUNDLE_PATH}" ] || [ ! -f "${BUNDLE_PATH}" ]; then
+            echo "::error::actions/attest-build-provenance did not emit bundle-path ('${BUNDLE_PATH}')"
+            exit 1
+          fi
+          cp "${BUNDLE_PATH}" "artifacts/prism-verify-${VERSION}.sigstore.json"
+          ls -la "artifacts/prism-verify-${VERSION}.sigstore.json"
+
+      - name: Create draft GitHub Release (never published here)
+        run: |
+          set -euo pipefail
+          VERSION="${TAG#v}"
+          if gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            echo "::error::A release for ${TAG} already exists; refusing to modify an immutable release"
+            exit 1
+          fi
+
+          NOTES_FILE="$(mktemp)"
+          awk -v ver="${VERSION}" '
+            $0 ~ "^## \\[" ver "\\]" {capture=1; next}
+            capture && /^## \[/ {exit}
+            capture {print}
+          ' CHANGELOG.md > "${NOTES_FILE}"
+
+          if [ ! -s "${NOTES_FILE}" ]; then
+            echo "prism-verify ${TAG}" > "${NOTES_FILE}"
+            echo "" >> "${NOTES_FILE}"
+            echo "See CHANGELOG.md for details." >> "${NOTES_FILE}"
+          fi
+
+          gh release create "${TAG}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --draft \
+            --verify-tag \
+            --title "prism-verify ${TAG}" \
+            --notes-file "${NOTES_FILE}" \
+            "artifacts/prism-${VERSION}-linux-x64" \
+            "artifacts/prism-${VERSION}-darwin-arm64" \
+            "artifacts/prism-${VERSION}-win-x64.exe" \
+            "artifacts/checksums-${VERSION}.txt" \
+            "artifacts/prism-verify-${VERSION}.sigstore.json"
+
+  pypi:
+    name: Publish to PyPI (Trusted Publishing)
+    if: ${{ github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'pypi-only') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # OIDC handshake for PyPI Trusted Publishing — the only auth needed
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+
+      - name: Verify the tag matches pyproject version
+        run: |
+          set -euo pipefail
+          TAG_VER="${TAG#v}"
+          PKG=$(grep -m1 '^version = ' pyproject.toml | sed -E 's/version = "(.*)"/\1/')
+          echo "tag=${TAG_VER} pyproject=${PKG}"
+          if [ "${TAG_VER}" != "${PKG}" ]; then
+            echo "::error::release tag ${TAG_VER} does not match pyproject version ${PKG}"
+            exit 1
+          fi
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Build sdist + wheel
+        run: uv build
+
+      - name: Check distribution metadata
+        run: uvx twine check dist/*
+
+      - name: Publish to PyPI
+        # Trusted Publishing: no token. PEP 740 attestations are on by default (action >= v1.11.0).
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
 
   npm:
     name: Publish npm wrapper (Trusted Publishing)
-    needs: release-binaries # the wrapper is only useful once the binaries are on the release
+    if: ${{ github.event_name == 'release' }}
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       id-token: write # npm provenance via Sigstore OIDC
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+
+      # Node 24 LTS bundles npm >= 11.5 natively, required for OIDC trusted-publishing auth
+      # without running an unpinned `npm install npm@latest`.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Require npm >= 11.5 for OIDC trusted-publishing auth
+        run: |
+          NPM_VERSION="$(npm --version)"
+          echo "node $(node --version), npm ${NPM_VERSION}"
+          if ! node -e 'const [maj, min] = process.argv[1].split(".").map(Number); process.exit(maj > 11 || (maj === 11 && min >= 5) ? 0 : 1)' "${NPM_VERSION}"; then
+            echo "::error::npm ${NPM_VERSION} cannot do OIDC trusted publishing (needs >= 11.5)."
+            exit 1
+          fi
 
       - name: Verify the npm wrapper version matches the tag
         run: |
-          TAG="${GITHUB_REF_NAME#v}"
+          set -euo pipefail
+          TAG_VER="${TAG#v}"
           PKG=$(node -p "require('./npm/package.json').version")
-          echo "tag=${TAG} npm=${PKG}"
-          if [ "${TAG}" != "${PKG}" ]; then
-            echo "::error::release tag ${TAG} does not match npm/package.json version ${PKG}"
+          echo "tag=${TAG_VER} npm=${PKG}"
+          if [ "${TAG_VER}" != "${PKG}" ]; then
+            echo "::error::release tag ${TAG_VER} does not match npm/package.json version ${PKG}"
             exit 1
           fi
 
       - name: Verify the launcher derives its binary pin (no hard-coded version)
         run: |
-          # prism.js must parse and must NOT pin a literal version: the binary it fetches is
-          # derived from package.json at runtime, so the tag check above also covers the binary.
+          set -euo pipefail
           node --check npm/bin/prism.js
           if grep -E 'version:\s*"[0-9]' npm/bin/prism.js; then
             echo "::error::npm/bin/prism.js hard-codes a version: literal — it must derive version/tag from package.json"
             exit 1
           fi
 
-      - uses: actions/setup-node@v5
-        with:
-          node-version: "22"
-          registry-url: "https://registry.npmjs.org"
-
-      - name: Install npm >= 11.5 for OIDC trusted-publishing auth
+      - name: Verify published GitHub Release carries all required assets
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          # Node 22's bundled npm 10.9 races on an in-place `npm install -g npm@latest`
-          # (MODULE_NOT_FOUND: promise-retry). Install npm@latest into a sandbox and shadow it.
-          SANDBOX="$HOME/.npm-cli-sandbox"
-          mkdir -p "$SANDBOX"
-          pushd "$SANDBOX" >/dev/null
-          echo '{"name":"npm-cli-sandbox","version":"0.0.0","private":true}' > package.json
-          npm install --no-save --no-audit --no-fund --silent npm@latest
-          popd >/dev/null
-          echo "$SANDBOX/node_modules/.bin" >> "$GITHUB_PATH"
-          "$SANDBOX/node_modules/.bin/npm" --version
+          set -euo pipefail
+          VERSION="${TAG#v}"
+          ASSETS="$(gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" --json assets --jq '.assets[].name')"
+          echo "${ASSETS}"
+          missing=0
+          for f in \
+            "prism-${VERSION}-linux-x64" \
+            "prism-${VERSION}-darwin-arm64" \
+            "prism-${VERSION}-win-x64.exe" \
+            "checksums-${VERSION}.txt" \
+            "prism-verify-${VERSION}.sigstore.json"
+          do
+            if ! printf '%s\n' "${ASSETS}" | grep -Fxq "${f}"; then
+              echo "::error::GitHub Release ${TAG} is missing asset ${f} — refusing npm publish"
+              missing=1
+            fi
+          done
+          if [ "${missing}" -ne 0 ]; then
+            exit 1
+          fi
 
-      - name: Publish wrapper with provenance (OIDC trusted publisher)
+      - name: Install pinned npm wrapper dependencies
+        working-directory: npm
+        run: npm ci --no-audit --no-fund
+
+      - name: Dry-run pack and publish wrapper with provenance (OIDC)
         working-directory: npm
         run: |
-          npm install --no-save --no-audit --no-fund
+          npm pack --dry-run
           npm publish --provenance --access public

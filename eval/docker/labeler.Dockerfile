@@ -7,30 +7,15 @@
 # The container runs the SAME fixed runner as the in-process sandbox (sandbox._RUNNER_SRC, mounted at
 # /work) with reliability_guard active. Network is disabled at RUN time (--network none), so the libs
 # here support IMPORT + local computation, not network calls.
-FROM python:3.12-slim
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 
 # A curated subset of BigCodeBench's high-frequency libraries (the dataset spans ~140 libs; this covers
 # the common ones). A problem importing a lib absent here raises ModuleNotFoundError -> familygen SKIPS
-# it (never mislabeled buggy). Major-pinned for label reproducibility; refresh deliberately.
-RUN pip install --no-cache-dir \
-        "numpy<3" \
-        "pandas<3" \
-        "scipy<2" \
-        "scikit-learn<2" \
-        "matplotlib<4" \
-        "seaborn<1" \
-        "sympy<2" \
-        "statsmodels<1" \
-        "pillow<12" \
-        "beautifulsoup4<5" \
-        "lxml<6" \
-        "openpyxl<4" \
-        "python-dateutil<3" \
-        "pytz<2026" \
-        "regex" \
-        "nltk<4" \
-        "networkx<4" \
-        "requests<3" \
+# it (never mislabeled buggy). Hash-pinned in eval/docker/labeler-requirements.txt for supply-chain
+# integrity and label reproducibility; regenerate from eval/docker/labeler-requirements.in deliberately.
+COPY eval/docker/labeler-requirements.txt /tmp/labeler-requirements.txt
+RUN pip install --no-cache-dir --require-hashes -r /tmp/labeler-requirements.txt \
+    && rm -f /tmp/labeler-requirements.txt \
     && useradd --create-home --uid 10001 labeler
 
 USER labeler

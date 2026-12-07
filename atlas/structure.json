@@ -9,16 +9,24 @@
       "externals": 0,
       "files": [
         {
-          "hash": "c24bf9371ac98ad26e75a0e956a78e19c6a2a5c399b454c026e686a478d79d73",
+          "hash": "520f786d160753a121f8d612ca3b50f2d4a60feb34e356a09c9fd4f0bf34135d",
+          "path": ".github/dependabot.yml"
+        },
+        {
+          "hash": "5c715134ed40c47ddb0550939bcd2d2b96024aaf959ff1f81828f9ca6612f7ce",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "hash": "ca6d51286293c4b809281787f7e161df669bbc6cc9b82aca342b0f239f0ed0dd",
+          "hash": "dff35fa8c9a458ee718ca5559032196ba86622155468f54eab31e5e66838bf24",
           "path": ".github/workflows/pages.yml"
         },
         {
-          "hash": "0f6e815113446e0098744e1dd0c0f38a095538c422560a2f8c2851561870e6bb",
+          "hash": "f2b615db31244d4b1bee09d21ff3c1490e799b3b801b16e45a4db229b2a04848",
           "path": ".github/workflows/release.yml"
+        },
+        {
+          "hash": "6f075229698db1e98d6f971a4a3ada4cb4e3f269e58ad9a727387b76f27b8e76",
+          "path": ".github/workflows/scorecard.yml"
         }
       ],
       "globs": [
@@ -1747,7 +1755,7 @@
       "files": [
         {
           "constantOnly": true,
-          "hash": "d6ae914c04fc7789c8d02819ba28cd64aa6c3d3f005e208c49d5bf4637d29aa4",
+          "hash": "a4fb6f320c91b8cabe7b97d68f00ae54e9d0d564bfd8aee7528d5a180fc22286",
           "path": "src/prism/__init__.py"
         },
         {
@@ -1767,25 +1775,25 @@
             {
               "in": "parse_citations",
               "kind": "raise",
-              "line": 27
+              "line": 28
             },
             {
               "in": "parse_citations",
               "kind": "raise",
-              "line": 31
+              "line": 32
             },
             {
               "in": "parse_citation_groundedness",
               "kind": "except",
-              "line": 312
+              "line": 313
             },
             {
               "in": "parse_citation_groundedness",
               "kind": "except",
-              "line": 324
+              "line": 329
             }
           ],
-          "hash": "de329b8817ee7ca6f8b3d8088ff0bab46e51f1709498c41591df802e0defb3c5",
+          "hash": "830fc6753304f767416cce3180d9dfe29264211b816a6dcd1efc1b9bee4f98c5",
           "importsFiles": [
             "src/prism/core/types.py",
             "src/prism/lenses/base.py",
@@ -2534,7 +2542,7 @@
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 51,
+      "testedBy": 52,
       "unresolvedSites": 0
     },
     {
@@ -2700,7 +2708,15 @@
           "path": "eval/corpus/tool_call/public.jsonl"
         },
         {
-          "hash": "d3ef855c13bb2b9b01cbc834da7105542c2a84b2d033de02d6e06068da573a6d",
+          "hash": "7dac52873b630a8adb2c5897e5dfeaff3c49bb6316d2898edd79e8256546d694",
+          "path": "eval/docker/labeler-requirements.in"
+        },
+        {
+          "hash": "4f2a0b728e3cb1f3cb99388392b0b48e2df5d09fb6811916fa4c930cee46cb0f",
+          "path": "eval/docker/labeler-requirements.txt"
+        },
+        {
+          "hash": "5344cb8abef3dc91edd110ef1fd8365514716f45315f0ce893a7e672d356240a",
           "path": "eval/docker/labeler.Dockerfile"
         },
         {
@@ -4132,6 +4148,239 @@
       "externals": 0,
       "files": [
         {
+          "hash": "004d589fa2d8e0e43371f09d9135702f848b2e9f158db77508ddf50ff9828dc5",
+          "path": "fuzz/corpus/citations_and_lenses/01_lens_valid_fenced.seed"
+        },
+        {
+          "hash": "dcfc1e34c24bb5a5e55b46b4da4f4c08f1f8e288d7a4e04395b891b42cc3d809",
+          "path": "fuzz/corpus/citations_and_lenses/02_lens_nan_confidence.seed"
+        },
+        {
+          "hash": "34544c40f5c5021f1be9db4ed30401706cccc020d94c7df74b4f29b9b8544a78",
+          "path": "fuzz/corpus/citations_and_lenses/03_lens_deep_json.seed"
+        },
+        {
+          "hash": "38c818162128ca47627b11fb2c1da31d09b9bbec247617f64eaf11eb7ac33587",
+          "path": "fuzz/corpus/citations_and_lenses/04_groundedness_nan.seed"
+        },
+        {
+          "hash": "8a55f7a8d4e96dbf42f5171088af7f74cbd5e753d4f81b8e7b1c1083a4811734",
+          "path": "fuzz/corpus/citations_and_lenses/05_citations_array.seed"
+        },
+        {
+          "hash": "61a8eefb88c293e22a3b9a6997b4297b807859eb294eeb8f27bb4448f235c34c",
+          "path": "fuzz/corpus/citations_and_lenses/06_numeric_units.seed"
+        },
+        {
+          "hash": "71b59afcb9608735a5ab61f0cfad8afcde3850fc287c9083fb52f54842e8a0cd",
+          "path": "fuzz/corpus/citations_and_lenses/07_submodularity.seed"
+        },
+        {
+          "hash": "e3b345b37cb729f436c16b7dba3b6b334079b747590e53cfe9ffb184a89f7717",
+          "path": "fuzz/corpus/security/01_clean_ascii.seed"
+        },
+        {
+          "hash": "f2fd021f1302ef7b6f9bb8821544e7c4c2cb2c2f9a215ca5de81baad755d87a6",
+          "path": "fuzz/corpus/security/02_zero_width.seed"
+        },
+        {
+          "hash": "e38426b4ba3a51c0ea2f4ebd2767d9271419ba4f945004f4dd0c22180f0b36f6",
+          "path": "fuzz/corpus/security/03_trojan_bidi.seed"
+        },
+        {
+          "hash": "3498650b30113d4c0b803020c791468595f83462c93af499fae088fc79d686cf",
+          "path": "fuzz/corpus/security/04_unicode_tag.seed"
+        },
+        {
+          "hash": "6992effb2ee22257b4f171364c1f9b86dfc5231401ed17b959d02666edfdf455",
+          "path": "fuzz/corpus/security/05_c0_control.seed"
+        },
+        {
+          "hash": "d274918c87133eb48284cd04c60b2a3503e295ce440d69d6ab89351eab141987",
+          "path": "fuzz/corpus/security/06_fullwidth_nfkc.seed"
+        },
+        {
+          "hash": "2eb7ee3a3eb546362c353fda61d0e4ed051f4686eb572f2722b2b8737ccafff1",
+          "path": "fuzz/corpus/stripping/01_plain_xml.seed"
+        },
+        {
+          "hash": "a0966ed7206a19822c6497c3b07859dbd6d86728de3ac77621854be706e75ffc",
+          "path": "fuzz/corpus/stripping/02_attr_xml.seed"
+        },
+        {
+          "hash": "d43959821cf1bfaa1a3440ff34f5b29a0bd56d068585010453a2b8ce3e892bea",
+          "path": "fuzz/corpus/stripping/03_unclosed_tag.seed"
+        },
+        {
+          "hash": "4f24059beed1d38a6e0cfd827c9b02ea8d94dfba6c5475d5d2606bab5e99f904",
+          "path": "fuzz/corpus/stripping/04_json_cot.seed"
+        },
+        {
+          "hash": "c21e4442dc5d61dfac111b0d0d11a0c3eb1af38a73f0002db4a2f05f7c95810b",
+          "path": "fuzz/corpus/stripping/05_double_encoded.seed"
+        },
+        {
+          "hash": "7899215aeeb8d1e93269fe74ecf84a7c34a703ed6b02ecd5870c603bd189fe2f",
+          "path": "fuzz/corpus/stripping/06_deep_json.seed"
+        },
+        {
+          "hash": "b30aa1eba17f6b9f55a34225dc9cae7bb6fc97bf845ac43e04259d6890a0aefd",
+          "path": "fuzz/corpus/stripping/07_vendor_trace.seed"
+        },
+        {
+          "hash": "2dc3479a439e04915085f2c0415bfe899374a8a458deba1c9b9cf7fa50d2a9e7",
+          "path": "fuzz/corpus/webhook_and_signing/01_bad_port.seed"
+        },
+        {
+          "hash": "88d7be513d57cc74823b98890ccd9043d1305a16308e201b38059f52fbc81654",
+          "path": "fuzz/corpus/webhook_and_signing/02_invalid_ipv6_url.seed"
+        },
+        {
+          "hash": "053eab79670f92966d98aa2a5b11c284c4cdc8d9a690d919ffd2394d61ea4df7",
+          "path": "fuzz/corpus/webhook_and_signing/03_ssrf_loopback.seed"
+        },
+        {
+          "hash": "a821ccebc1906a3931aaf3b5c46f730f914c3ab3de08e0490dfffa4fe83f687b",
+          "path": "fuzz/corpus/webhook_and_signing/04_ssrf_metadata.seed"
+        },
+        {
+          "hash": "82f39c14e56b02c66cbd3b5aadaaa42fcc65c2ee50559452798b05a0672b6da2",
+          "path": "fuzz/corpus/webhook_and_signing/05_hmac_roundtrip.seed"
+        },
+        {
+          "hash": "910650a4120172f48f2960d0cecd83aa43c65df44def5a23ab915c02b47b8a30",
+          "path": "fuzz/corpus/webhook_and_signing/06_pem_path_probe.seed"
+        },
+        {
+          "hash": "ad1a274da0db62a99dd270aa184bbb07886f5e55e5f397b8887e17bd6bf28e0d",
+          "path": "fuzz/corpus/webhook_and_signing/07_pem_malformed.seed"
+        },
+        {
+          "exports": [
+            "TestOneInput",
+            "check_citations_and_lenses"
+          ],
+          "failurePaths": [
+            {
+              "in": "check_citations_and_lenses",
+              "kind": "except",
+              "line": 82
+            }
+          ],
+          "hash": "64b2811ab115978207c04bb11073110fd04539625cbced13f0c30f641867aa4d",
+          "importsFiles": [
+            "fuzz/fuzz_common.py",
+            "src/prism/core/citations.py",
+            "src/prism/core/submodularity.py",
+            "src/prism/core/types.py",
+            "src/prism/lenses/base.py"
+          ],
+          "path": "fuzz/fuzz_citations_and_lenses.py"
+        },
+        {
+          "exports": [
+            "instrument",
+            "main"
+          ],
+          "failurePaths": [
+            {
+              "kind": "except",
+              "line": 39
+            }
+          ],
+          "hash": "6e219ae341b3c0b5176463d77d0121b753b50508db0b638c9b8431d8fa501e8d",
+          "path": "fuzz/fuzz_common.py"
+        },
+        {
+          "exports": [
+            "TestOneInput",
+            "check_security"
+          ],
+          "hash": "127476814a7d60cdffb283a73f5a3bc8d97efe5eca4c9dcf6463dcae54f9d6e9",
+          "importsFiles": [
+            "fuzz/fuzz_common.py",
+            "src/prism/security/normalize.py",
+            "src/prism/security/spotlight.py"
+          ],
+          "path": "fuzz/fuzz_security.py"
+        },
+        {
+          "exports": [
+            "TestOneInput",
+            "check_stripping"
+          ],
+          "failurePaths": [
+            {
+              "in": "check_stripping",
+              "kind": "except",
+              "line": 78
+            },
+            {
+              "in": "check_stripping",
+              "kind": "except",
+              "line": 82
+            },
+            {
+              "in": "check_stripping",
+              "kind": "raise",
+              "line": 84
+            }
+          ],
+          "hash": "09a5b59d0b136b9ff903b8ff80a6ff6062cbe47dc583d089204d1f3969f3d364",
+          "importsFiles": [
+            "fuzz/fuzz_common.py",
+            "src/prism/core/stripping.py"
+          ],
+          "path": "fuzz/fuzz_stripping.py"
+        },
+        {
+          "exports": [
+            "TestOneInput",
+            "check_webhook_and_signing"
+          ],
+          "failurePaths": [
+            {
+              "in": "check_webhook_and_signing",
+              "kind": "except",
+              "line": 84
+            },
+            {
+              "in": "check_webhook_and_signing",
+              "kind": "except",
+              "line": 108
+            }
+          ],
+          "hash": "d2068bafd520b09ed045af39e2cf20739b2cf94986d4a24265281282f64ac897",
+          "importsFiles": [
+            "fuzz/fuzz_common.py",
+            "src/prism/http/webhook.py",
+            "src/prism/receipts/signing.py"
+          ],
+          "path": "fuzz/fuzz_webhook_and_signing.py"
+        }
+      ],
+      "globs": [
+        "fuzz/**"
+      ],
+      "importConfidence": "full",
+      "name": "fuzz",
+      "origin": "authored",
+      "role": "test",
+      "testRunners": [
+        "pytest"
+      ],
+      "testedBy": 1,
+      "unresolvedSites": 0
+    },
+    {
+      "dynamicReads": 0,
+      "dynamicSpawns": 0,
+      "dynamicSpawnsInTests": 0,
+      "dynamicWrites": 0,
+      "entryPoints": [],
+      "externals": 0,
+      "files": [
+        {
           "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
           "noStatements": true,
           "path": "src/prism/lenses/__init__.py"
@@ -4145,25 +4394,25 @@
             {
               "in": "_coerce_confidence",
               "kind": "except",
-              "line": 128
+              "line": 129
             },
             {
               "in": "_as_int_or_none",
               "kind": "except",
-              "line": 147
+              "line": 150
             },
             {
               "in": "parse_lens_response",
               "kind": "except",
-              "line": 184
+              "line": 187
             },
             {
               "in": "parse_lens_response",
               "kind": "except",
-              "line": 203
+              "line": 206
             }
           ],
-          "hash": "09b7c5fd96ef992e3bea57bbb2c4af7600853e9922e428c74621e9fd78c267d0",
+          "hash": "402bb3a4afe917e05c65a482f2f93746cfced6d09f40fd84d75f6ab8cf2b924a",
           "importsFiles": [
             "src/prism/core/types.py",
             "src/prism/providers/base.py"
@@ -4282,7 +4531,7 @@
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 20,
+      "testedBy": 21,
       "unresolvedSites": 0
     },
     {
@@ -4356,7 +4605,11 @@
           "path": "npm/bin/prism.js"
         },
         {
-          "hash": "5882e7cd0832eec5126d50a08172730a420cccf7e2cbb759899ddebbb951dc77",
+          "hash": "35a6036d4442dffbab3fee2b85c1ca54b6149e323c1855c1ef3f9df570737179",
+          "path": "npm/package-lock.json"
+        },
+        {
+          "hash": "587451a8d28b5e8f52f77a996c83f09188ea3bd3a7b7195d6e280604c6c0975e",
           "path": "npm/package.json"
         }
       ],
@@ -4843,7 +5096,7 @@
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 26,
+      "testedBy": 27,
       "unresolvedSites": 0
     },
     {
@@ -5053,7 +5306,7 @@
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 20,
+      "testedBy": 21,
       "unresolvedSites": 0
     },
     {
@@ -5069,7 +5322,7 @@
           "path": ".gitignore"
         },
         {
-          "hash": "692e76833ffb04cb19b6bc390d36e3c7fb367fef71093b3e8a230075094a34b2",
+          "hash": "1a3fc63821e20abd5376f3c26d3a74886dc63babe08e8bd95db855624b0f8a45",
           "path": "CHANGELOG.md"
         },
         {
@@ -5101,7 +5354,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "09846a3b3c1fa519d22bbdf4cddea60b6040b45e0aed76409a62c0809b890ee2",
+          "hash": "32b89048daa5e7e04327de6813f81ae5664dedf4e0347eb60cf66ef9c26b3500",
           "path": "README.md"
         },
         {
@@ -5129,11 +5382,11 @@
           "path": "codecov.yml"
         },
         {
-          "hash": "5cfc5b966be77100e82e70d0eaa998d38db9afe4df9a93f08c0401ed5381956f",
+          "hash": "b5bf2599efd3094764998b8bc13c8e85648fd8f0d44d085b241b2794679b35ec",
           "path": "pyproject.toml"
         },
         {
-          "hash": "5bc0842c69ff8a2f7b9d18fd106d68a843c689f1296ef07ec24a41d4fd8026f4",
+          "hash": "ff5b47c810e0f2569e66a55bff115f22dd16308c2763bd38159caaaad8da0ece",
           "path": "uv.lock"
         }
       ],
@@ -5165,7 +5418,7 @@
               "line": 46
             }
           ],
-          "hash": "f22b8196624ab183262af14241d894dd6b33ceffc9782ed4dbebf1894f655e9f",
+          "hash": "ce041eba31d0d31ed1995f4467bb8be8e27e0f248bbf4f843725cf41db4b4191",
           "path": "scripts/verify.py"
         }
       ],
@@ -5364,13 +5617,18 @@
             },
             {
               "in": "assert_safe_url",
-              "kind": "raise",
-              "line": 129
+              "kind": "except",
+              "line": 130
             },
             {
               "in": "assert_safe_url",
               "kind": "raise",
-              "line": 132
+              "line": 131
+            },
+            {
+              "in": "assert_safe_url",
+              "kind": "raise",
+              "line": 133
             },
             {
               "in": "assert_safe_url",
@@ -5380,15 +5638,30 @@
             {
               "in": "assert_safe_url",
               "kind": "raise",
-              "line": 141
+              "line": 140
+            },
+            {
+              "in": "assert_safe_url",
+              "kind": "except",
+              "line": 145
+            },
+            {
+              "in": "assert_safe_url",
+              "kind": "raise",
+              "line": 146
+            },
+            {
+              "in": "assert_safe_url",
+              "kind": "raise",
+              "line": 148
             },
             {
               "in": "deliver",
               "kind": "except",
-              "line": 243
+              "line": 250
             }
           ],
-          "hash": "3cbfa13a5ad3999ab23e6f1600407e8ba95aad7deba4c23a39f0ce9665498134",
+          "hash": "969b6835af660a8412d93b552b43d6dac92e2671c735826c2e883e1d513ba8d3",
           "path": "src/prism/http/webhook.py"
         },
         {
@@ -5410,15 +5683,15 @@
             {
               "in": "main",
               "kind": "except",
-              "line": 177
+              "line": 210
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 185
+              "line": 218
             }
           ],
-          "hash": "6ab9928b85255f35d418186616e46a52b474e65744b77ca824c60806680bfed1",
+          "hash": "3c2a67ac9b014d9508321066a68b6190bfd7a29432605ebeadbc9dd0ebfb7964",
           "importsFiles": [
             "src/prism/core/engine.py",
             "src/prism/core/setup.py",
@@ -5452,7 +5725,7 @@
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 10,
+      "testedBy": 11,
       "unresolvedSites": 0
     },
     {
@@ -6490,6 +6763,37 @@
           "pytestStyle": true
         },
         {
+          "exports": [
+            "corpus_files",
+            "load",
+            "random_inputs"
+          ],
+          "hash": "6251a0ec16e86e6595ff4d847409f661ec5a239aebb1b9065bf228388cd9cc49",
+          "importOrder": [
+            "fuzz/fuzz_citations_and_lenses.py",
+            "fuzz/fuzz_security.py",
+            "fuzz/fuzz_stripping.py",
+            "fuzz/fuzz_webhook_and_signing.py",
+            "src/prism/lenses/base.py",
+            "src/prism/core/citations.py",
+            "src/prism/http/webhook.py",
+            "fuzz/fuzz_common.py"
+          ],
+          "importsFiles": [
+            "fuzz/fuzz_citations_and_lenses.py",
+            "fuzz/fuzz_common.py",
+            "fuzz/fuzz_security.py",
+            "fuzz/fuzz_stripping.py",
+            "fuzz/fuzz_webhook_and_signing.py",
+            "src/prism/core/citations.py",
+            "src/prism/http/webhook.py",
+            "src/prism/lenses/base.py"
+          ],
+          "path": "tests/test_fuzz_harnesses.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
           "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
           "noStatements": true,
           "path": "tests/unit/__init__.py"
@@ -6877,10 +7181,12 @@
         },
         {
           "exports": [
+            "test_every_tool_emits_all_four_explicit_boolean_hints",
             "test_replay_tool_requires_receipt_id",
+            "test_tool_hints_match_audited_behavior",
             "test_verify_tool_does_not_require_caller_model"
           ],
-          "hash": "307825ac7f3219925eb817557ad633eae8988bb9c1c9919351e63951311d876e",
+          "hash": "1b6c5cef5ff79cf0e2e88ca6c30446757a9e39652454923b6686c6b42f5c18d5",
           "importsFiles": [
             "src/prism/mcp/server.py"
           ],
@@ -7316,7 +7622,7 @@
   ],
   "doors": [
     {
-      "checksCount": 1,
+      "checksCount": 2,
       "commands": [
         {
           "dir": "",
@@ -7441,6 +7747,11 @@
           "files": 20
         },
         {
+          "boundary": "fuzz",
+          "depth": 0,
+          "files": 5
+        },
+        {
           "boundary": "lenses",
           "depth": 0,
           "files": 9
@@ -7468,11 +7779,17 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 62
+          "files": 63
         }
       ],
       "readers": [],
       "runs": [
+        {
+          "directory": true,
+          "job": "test",
+          "path": "fuzz/",
+          "runKind": "checks"
+        },
         {
           "directory": true,
           "job": "test",
@@ -7486,7 +7803,7 @@
           "runKind": "executes"
         }
       ],
-      "runsCount": 2,
+      "runsCount": 3,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -7502,7 +7819,7 @@
       "tests": [
         {
           "config": "pyproject.toml",
-          "files": 62,
+          "files": 63,
           "job": "test",
           "junit": true,
           "runner": "pytest",
@@ -7519,12 +7836,14 @@
             ".github/workflows/**",
             "atlas/**",
             "codecov.yml",
+            "fuzz/**",
             "pyproject.toml",
             "site/astro.config.mjs",
             "site/package-lock.json",
             "site/package.json",
             "src/**",
-            "tests/**"
+            "tests/**",
+            "uv.lock"
           ]
         },
         {
@@ -7547,6 +7866,11 @@
           "adds": "words",
           "job": "test",
           "step": "4"
+        },
+        {
+          "adds": "words",
+          "job": "test",
+          "step": "5"
         },
         {
           "adds": "flags",
@@ -7715,6 +8039,91 @@
       "commands": [
         {
           "dir": "",
+          "job": "verify",
+          "programs": [
+            "echo",
+            "grep",
+            "node",
+            "sed"
+          ],
+          "step": "Verify lockstep versions match release tag"
+        },
+        {
+          "dir": "",
+          "job": "verify",
+          "programs": [
+            "echo",
+            "grep",
+            "node"
+          ],
+          "step": "Verify npm launcher derives version dynamically"
+        },
+        {
+          "dir": "",
+          "job": "build-binaries",
+          "programs": [
+            "uv"
+          ],
+          "step": "2"
+        },
+        {
+          "dir": "",
+          "job": "build-binaries",
+          "programs": [
+            "uv"
+          ],
+          "step": "Install locked prism[http] + PyInstaller"
+        },
+        {
+          "dir": "",
+          "job": "build-binaries",
+          "programs": [
+            "echo",
+            "mv",
+            "uv"
+          ],
+          "step": "Build binary"
+        },
+        {
+          "dir": "",
+          "job": "build-binaries",
+          "programs": [],
+          "step": "Smoke-test the binary"
+        },
+        {
+          "dir": "",
+          "job": "draft-release",
+          "programs": [
+            "cat",
+            "cd",
+            "sha256sum"
+          ],
+          "step": "Generate checksums"
+        },
+        {
+          "dir": "",
+          "job": "draft-release",
+          "programs": [
+            "cp",
+            "echo",
+            "ls"
+          ],
+          "step": "Stage Sigstore attestation bundle for release"
+        },
+        {
+          "dir": "",
+          "job": "draft-release",
+          "programs": [
+            "1",
+            "awk",
+            "echo",
+            "gh",
+            "mktemp"
+          ],
+          "step": "Create draft GitHub Release (never published here)"
+        },
+        {
+          "dir": "",
           "job": "pypi",
           "programs": [
             "echo",
@@ -7741,53 +8150,13 @@
         },
         {
           "dir": "",
-          "job": "build-binaries",
-          "programs": [
-            "uv"
-          ],
-          "step": "2"
-        },
-        {
-          "dir": "",
-          "job": "build-binaries",
-          "programs": [
-            "uv"
-          ],
-          "step": "3"
-        },
-        {
-          "dir": "",
-          "job": "build-binaries",
-          "programs": [
-            "uv"
-          ],
-          "step": "Install prism + PyInstaller"
-        },
-        {
-          "dir": "",
-          "job": "build-binaries",
+          "job": "npm",
           "programs": [
             "echo",
-            "mv",
-            "uv"
+            "node",
+            "npm"
           ],
-          "step": "Build binary"
-        },
-        {
-          "dir": "",
-          "job": "build-binaries",
-          "programs": [],
-          "step": "Smoke-test the binary"
-        },
-        {
-          "dir": "",
-          "job": "release-binaries",
-          "programs": [
-            "cat",
-            "cd",
-            "sha256sum"
-          ],
-          "step": "Generate checksums"
+          "step": "Require npm >= 11.5 for OIDC trusted-publishing auth"
         },
         {
           "dir": "",
@@ -7813,12 +8182,11 @@
           "job": "npm",
           "programs": [
             "echo",
-            "mkdir",
-            "npm",
-            "popd",
-            "pushd"
+            "gh",
+            "grep",
+            "printf"
           ],
-          "step": "Install npm >= 11.5 for OIDC trusted-publishing auth"
+          "step": "Verify published GitHub Release carries all required assets"
         },
         {
           "dir": "npm",
@@ -7826,15 +8194,56 @@
           "programs": [
             "npm"
           ],
-          "step": "Publish wrapper with provenance (OIDC trusted publisher)"
+          "step": "Install pinned npm wrapper dependencies"
+        },
+        {
+          "dir": "npm",
+          "job": "npm",
+          "programs": [
+            "npm"
+          ],
+          "step": "Dry-run pack and publish wrapper with provenance (OIDC)"
         }
       ],
       "elsewhere": [],
       "file": ".github/workflows/release.yml",
+      "gated": [
+        {
+          "jobs": [
+            "pypi"
+          ],
+          "pushes": false,
+          "sends": [
+            "publishesTo:pypi"
+          ],
+          "stages": [],
+          "when": {
+            "byHand": true,
+            "event": "release",
+            "inputs": {
+              "mode": "pypi-only"
+            }
+          }
+        },
+        {
+          "jobs": [
+            "npm"
+          ],
+          "pushes": false,
+          "sends": [
+            "publishesTo:npm",
+            "packages:{\"dir\":\"npm\",\"name\":\"@mcptoolshop/prism-verify\",\"registry\":\"npm\"}"
+          ],
+          "stages": [],
+          "when": {
+            "event": "release"
+          }
+        }
+      ],
       "jobs": [
         {
           "basis": "declared",
-          "name": "pypi",
+          "name": "verify",
           "runsOn": [
             {
               "labels": [
@@ -7845,6 +8254,19 @@
                 "libc": "glibc",
                 "os": "linux"
               }
+            }
+          ],
+          "setup": [
+            {
+              "ranges": [
+                {
+                  "from": "24",
+                  "range": ">=24.0.0 <25.0.0-0"
+                }
+              ],
+              "step": "1",
+              "uses": "actions/setup-node",
+              "version": "24"
             }
           ]
         },
@@ -7884,7 +8306,23 @@
         },
         {
           "basis": "declared",
-          "name": "release-binaries",
+          "name": "draft-release",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        },
+        {
+          "basis": "declared",
+          "name": "pypi",
           "runsOn": [
             {
               "labels": [
@@ -7917,13 +8355,13 @@
             {
               "ranges": [
                 {
-                  "from": "22",
-                  "range": ">=22.0.0 <23.0.0-0"
+                  "from": "24",
+                  "range": ">=24.0.0 <25.0.0-0"
                 }
               ],
-              "step": "3",
+              "step": "1",
               "uses": "actions/setup-node",
-              "version": "22"
+              "version": "24"
             }
           ]
         }
@@ -7931,16 +8369,33 @@
       "landings": [],
       "mentions": [
         {
+          "job": "draft-release",
+          "path": "CHANGELOG.md"
+        },
+        {
           "job": "npm",
+          "path": "npm/package.json"
+        },
+        {
+          "job": "verify",
           "path": "npm/package.json"
         },
         {
           "job": "pypi",
           "path": "pyproject.toml"
+        },
+        {
+          "job": "verify",
+          "path": "pyproject.toml"
+        },
+        {
+          "job": "verify",
+          "path": "src/prism/__init__.py"
         }
       ],
       "name": "Release",
       "permissions": [
+        "attestations:write",
         "contents:read",
         "contents:write",
         "id-token:write"
@@ -7998,53 +8453,55 @@
         {
           "job": "npm",
           "path": "npm/bin/prism.js",
-          "runKind": "checks"
+          "runKind": "checks",
+          "when": {
+            "event": "release"
+          }
+        },
+        {
+          "job": "verify",
+          "path": "npm/bin/prism.js",
+          "runKind": "checks",
+          "when": {
+            "byHand": true,
+            "event": "push",
+            "inputs": {
+              "mode": "draft"
+            },
+            "tags": true
+          }
         },
         {
           "directory": true,
           "job": "pypi",
           "path": "src/prism/",
           "runKind": "checks",
-          "via": "build pyproject.toml"
-        },
-        {
-          "built": true,
-          "job": "build-binaries",
-          "path": "src/prism/__main__.py",
-          "runKind": "executes",
+          "via": "build pyproject.toml",
           "when": {
+            "byHand": true,
+            "event": "release",
             "inputs": {
-              "tag": false
+              "mode": "pypi-only"
             }
           }
+        },
+        {
+          "job": "build-binaries",
+          "path": "src/prism/__main__.py",
+          "runKind": "executes"
         }
       ],
       "runsCount": 3,
       "secrets": [],
       "sends": {
-        "assets": [
-          "binary:darwin-arm64",
-          "binary:linux-x64",
-          "binary:win-x64"
-        ],
         "deploysPages": false,
         "dispatchesTo": [],
         "opensIssues": false,
         "opensIssuesOnFailure": false,
         "opensPullRequests": false,
-        "packages": [
-          {
-            "dir": "npm",
-            "name": "@mcptoolshop/prism-verify",
-            "registry": "npm"
-          }
-        ],
-        "publishes": true,
-        "publishesTo": [
-          "npm",
-          "pypi"
-        ],
-        "releases": false
+        "publishes": false,
+        "publishesTo": [],
+        "releases": true
       },
       "stages": [],
       "tests": [
@@ -8055,6 +8512,12 @@
         }
       ],
       "triggers": [
+        {
+          "event": "push",
+          "tags": [
+            "v*"
+          ]
+        },
         {
           "event": "release",
           "types": [
@@ -8071,19 +8534,88 @@
           "manifest": "pyproject.toml",
           "requires": ">=3.11",
           "rule": "D1-python",
-          "step": "Install prism + PyInstaller",
-          "tool": "uv pip",
+          "step": "Install locked prism[http] + PyInstaller",
+          "tool": "uv sync",
           "why": "no setup-python step before it"
         }
       ],
       "uses": [
+        "actions/attest-build-provenance",
         "actions/checkout",
         "actions/download-artifact",
         "actions/setup-node",
         "actions/upload-artifact",
         "astral-sh/setup-uv",
-        "pypa/gh-action-pypi-publish",
-        "softprops/action-gh-release"
+        "pypa/gh-action-pypi-publish"
+      ],
+      "usesWorkflowToken": true
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": ".github/workflows/scorecard.yml",
+      "jobs": [
+        {
+          "basis": "declared",
+          "name": "analysis",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        }
+      ],
+      "landings": [],
+      "mentions": [],
+      "name": "OpenSSF Scorecard",
+      "permissions": [
+        "actions:read",
+        "contents:read",
+        "id-token:write",
+        "security-events:write"
+      ],
+      "pushes": false,
+      "reach": [],
+      "readers": [],
+      "runs": [],
+      "runsCount": 0,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [
+        {
+          "event": "branch_protection_rule"
+        },
+        {
+          "cron": "23 5 * * 2",
+          "event": "schedule"
+        },
+        {
+          "event": "workflow_dispatch"
+        }
+      ],
+      "uses": [
+        "actions/checkout",
+        "actions/upload-artifact",
+        "github/codeql-action/upload-sarif",
+        "ossf/scorecard-action"
       ],
       "usesWorkflowToken": false
     },
@@ -8302,6 +8834,26 @@
       "to": "providers"
     },
     {
+      "from": "fuzz",
+      "kind": "file",
+      "to": "core"
+    },
+    {
+      "from": "fuzz",
+      "kind": "file",
+      "to": "lenses"
+    },
+    {
+      "from": "fuzz",
+      "kind": "file",
+      "to": "receipts"
+    },
+    {
+      "from": "fuzz",
+      "kind": "file",
+      "to": "servers"
+    },
+    {
       "from": "lenses",
       "kind": "file",
       "to": "core"
@@ -8358,6 +8910,12 @@
       "from": "tests",
       "fromTests": true,
       "kind": "file",
+      "to": "fuzz"
+    },
+    {
+      "from": "tests",
+      "fromTests": true,
+      "kind": "file",
       "to": "lenses"
     },
     {
@@ -8387,10 +8945,20 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "1683402fa08259695c0afc3c44caca6857f642a9",
-    "tracked": 330
+    "commit": "4a46a2da9e913ade71e4f3e0af3cc7b92ae6dafa",
+    "tracked": 368
   },
   "landings": [
+    {
+      "readers": [
+        {
+          "by": ".github/workflows/release.yml",
+          "confidence": "config"
+        }
+      ],
+      "target": "CHANGELOG.md",
+      "writers": []
+    },
     {
       "readers": [
         {
@@ -8532,6 +9100,41 @@
         }
       ],
       "target": "eval/vendor/quixbugs",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "scripts/verify.py",
+          "call": "literal",
+          "confidence": "ast"
+        }
+      ],
+      "target": "fuzz",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "tests/test_fuzz_harnesses.py",
+          "call": "read_bytes",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "fuzz/corpus/security/03_trojan_bidi.seed",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "tests/test_fuzz_harnesses.py",
+          "call": "read_text",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "fuzz/fuzz_common.py",
       "writers": []
     },
     {
@@ -8780,6 +9383,16 @@
     {
       "readers": [
         {
+          "by": ".github/workflows/release.yml",
+          "confidence": "config"
+        }
+      ],
+      "target": "src/prism/__init__.py",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
           "by": "scripts/verify.py",
           "call": "literal",
           "confidence": "ast"
@@ -8794,8 +9407,8 @@
       "name": "@mcptoolshop/prism-verify",
       "path": "npm/package.json",
       "role": "installed",
-      "roleFrom": "door Release, job npm, step Publish wrapper with provenance (OIDC trusted publisher): npm install in npm",
-      "version": "1.7.1"
+      "roleFrom": "door Release, job npm, step Install pinned npm wrapper dependencies: npm ci in npm",
+      "version": "1.7.3"
     },
     {
       "name": "site",
@@ -8815,8 +9428,8 @@
       "name": "@mcptoolshop/npm-launcher",
       "purl": "pkg:npm/%40mcptoolshop/npm-launcher",
       "range": "^1.0.0",
-      "unknown": "no lockfile",
-      "version": null
+      "version": "1.2.0",
+      "versionFrom": "npm/package-lock.json"
     },
     {
       "field": "dependencies",
@@ -8880,12 +9493,12 @@
       "name": "@mcptoolshop/prism-verify",
       "purl": "pkg:npm/%40mcptoolshop/prism-verify",
       "repository": "https://github.com/mcp-tool-shop-org/prism-verify",
-      "version": "1.7.1"
+      "version": "1.7.3"
     }
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 63,
+  "testFiles": 64,
   "testsNotRun": [
     "specialist/probes/test_sycophancy_probes.py"
   ],

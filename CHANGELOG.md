@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.3] - 2026-12-07
+
+### Security
+- Resolved all 113 OpenSSF Scorecard / OSV Python dependency advisories across `uv.lock` and raised `cryptography` (`<52`), `transformers` (`<6`), and `datasets` (`<6`) upper caps (`0` OSV advisories across `uv.lock`, `eval/docker/labeler-requirements.txt`, `npm/package-lock.json`, and `site/package-lock.json`).
+- Hardened all GitHub Actions workflows (`ci.yml`, `pages.yml`, `release.yml`) with top-level `permissions: {}`, minimal explicit job-level permissions, 40-char commit-SHA-pinned actions, `uv sync --frozen`, Node 24 OIDC npm publishing with `npm ci` (`npm/package-lock.json`), and a digest-pinned + hash-pinned `eval/docker/labeler.Dockerfile` (`eval/docker/labeler-requirements.txt`).
+- Updated `.github/workflows/release.yml` to an immutable-release-compatible two-stage pipeline: tag pushes build platform binaries, attest release artifacts with `actions/attest-build-provenance` (staging `prism-verify-<version>.sigstore.json`), and create a draft GitHub Release with all assets attached atomically; promoting the draft triggers PyPI + npm OIDC publishing.
+- Added security-updates-only `.github/dependabot.yml` (`open-pull-requests-limit: 0` across `github-actions`, `uv`, `pip`, `npm`, and `docker`).
+- Added dual-mode `PythonAtheris` fuzz harnesses (`fuzz/`) with seed corpora and CI property tests (`tests/test_fuzz_harnesses.py`) covering Lock 2 reasoning stripping, input de-smuggling/spotlighting, citation/lens parsing, submodularity, webhook SSRF/HMAC, and inline Ed25519 PEM parsing.
+
+### Fixed
+- Rejected non-finite (`NaN`/`Inf`) and boolean confidence values in `parse_lens_response` and `parse_citation_groundedness`, and caught `RecursionError` on deeply nested JSON so malformed verifier outputs always degrade safely instead of silently promoting `NaN` to `1.0` or crashing.
+- Mapped malformed webhook URLs, out-of-range ports, and invalid resolved IP strings in `assert_safe_url` to `WebhookError` instead of uncaught `ValueError`.
+- Set `asyncio_default_fixture_loop_scope = "function"` in `pyproject.toml` to eliminate the `pytest-asyncio` deprecation warning.
+- Added the live OpenSSF Scorecard badge to `README.md` and refreshed `atlas/`.
+
 ## [1.7.2] - 2026-12-06
 
 ### Fixed

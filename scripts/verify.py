@@ -23,10 +23,10 @@ import sys
 # extras' tests run without them (nli torch-free; codejudgebench via the offline fixture), so syncing
 # them here would diverge local from CI. Keep this flag set in lockstep with `.github/workflows/ci.yml`.
 STEPS: list[tuple[str, list[str]]] = [
-    ("sync", ["uv", "sync", "--all-extras", "--no-extra", "nli", "--no-extra", "all", "--no-extra", "bench"]),
-    ("ruff", ["uv", "run", "python", "-m", "ruff", "check", "src/", "tests/"]),
-    ("mypy", ["uv", "run", "python", "-m", "mypy", "src/"]),
-    ("pytest", ["uv", "run", "python", "-m", "pytest", "--tb=short"]),
+    ("sync", ["uv", "sync", "--frozen", "--all-extras", "--no-extra", "nli", "--no-extra", "all", "--no-extra", "bench"]),
+    ("ruff", ["uv", "run", "--no-sync", "python", "-m", "ruff", "check", "src/", "tests/", "fuzz/"]),
+    ("mypy", ["uv", "run", "--no-sync", "python", "-m", "mypy", "src/"]),
+    ("pytest", ["uv", "run", "--no-sync", "python", "-m", "pytest", "--tb=short"]),
     ("build", ["uv", "build"]),  # clean sdist + wheel (top-level uv cmd, not affected)
 ]
 
