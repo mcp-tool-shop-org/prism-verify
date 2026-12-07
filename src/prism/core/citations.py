@@ -8,6 +8,7 @@ guard, and the lens prompt (DECOMPOSE_BY_SECRETS).
 from __future__ import annotations
 
 import json
+import math
 import re
 
 from prism.core.types import Citation
@@ -309,7 +310,7 @@ def parse_citation_groundedness(content: str) -> tuple[str, str | None, float]:
     """
     try:
         data = json.loads(_extract_json(content))
-    except json.JSONDecodeError:
+    except (json.JSONDecodeError, RecursionError):
         return "not_addressed", None, 0.0
     if not isinstance(data, dict):
         return "not_addressed", None, 0.0
@@ -319,8 +320,12 @@ def parse_citation_groundedness(content: str) -> tuple[str, str | None, float]:
     raw_span = data.get("supporting_span")
     span = str(raw_span) if isinstance(raw_span, str) and raw_span.strip() else None
     raw_conf = data.get("confidence", 0.0)
-    try:
-        confidence = max(0.0, min(1.0, float(raw_conf)))
-    except (TypeError, ValueError):
+    if isinstance(raw_conf, bool):
         confidence = 0.0
+    else:
+        try:
+            val = float(raw_conf)
+            confidence = max(0.0, min(1.0, val)) if math.isfinite(val) else 0.0
+        except (TypeError, ValueError):
+            confidence = 0.0
     return outcome, span, confidence

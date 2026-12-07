@@ -1,0 +1,23 @@
+# Curated subset of BigCodeBench's high-frequency libraries for eval/docker/labeler.Dockerfile.
+# Regenerate eval/docker/labeler-requirements.txt with:
+#   uv pip compile --generate-hashes --python-version 3.12 \
+#     --python-platform x86_64-unknown-linux-gnu \
+#     eval/docker/labeler-requirements.in -o eval/docker/labeler-requirements.txt
+numpy<3
+pandas<3
+scipy<2
+scikit-learn<2
+matplotlib<4
+seaborn<1
+sympy<2
+statsmodels<1
+pillow<14
+beautifulsoup4<5
+lxml<7
+openpyxl<4
+python-dateutil<3
+pytz<2027
+regex
+nltk<4
+networkx<4
+requests<3

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING, Literal
@@ -129,6 +130,8 @@ def _coerce_confidence(value: object) -> float:
             return 0.5
     else:
         return 0.5
+    if not math.isfinite(c):
+        return 0.5
     return max(0.0, min(1.0, c))
 
 
@@ -181,7 +184,7 @@ def parse_lens_response(
 
     try:
         data = json.loads(_extract_json(content))
-    except json.JSONDecodeError:
+    except (json.JSONDecodeError, RecursionError):
         return _fault("Verifier response was not valid JSON")
     if not isinstance(data, dict):
         return _fault("Verifier response JSON was not an object")
