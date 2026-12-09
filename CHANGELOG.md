@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.4] - 2026-12-08
+
+### Documentation & Security
+- Added the OpenSSF Best Practices badge (`#17701`, [#37](https://github.com/mcp-tool-shop-org/prism-verify/pull/37)) alongside the v1.7.3 OpenSSF Scorecard hardening, SHA-pinned CI/release workflows, `uv.lock` / `npm` / `site` supply-chain pinning, and Atheris fuzz harnesses.
+
 ## [1.7.3] - 2026-12-07
 
 ### Security
