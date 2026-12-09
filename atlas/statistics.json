@@ -358,18 +358,23 @@
     "definition": "commits is how many commits in the window touch the file, including merges and commits dropped from coupling. lines is added plus deleted in those commits.",
     "files": [
       {
-        "commits": 14,
-        "lines": 273,
+        "commits": 1,
+        "lines": 41,
+        "path": ".github/dependabot.yml"
+      },
+      {
+        "commits": 15,
+        "lines": 306,
         "path": ".github/workflows/ci.yml"
       },
       {
-        "commits": 4,
-        "lines": 16,
+        "commits": 5,
+        "lines": 40,
         "path": ".github/workflows/pages.yml"
       },
       {
-        "commits": 8,
-        "lines": 82,
+        "commits": 9,
+        "lines": 430,
         "path": ".github/workflows/release.yml"
       },
       {
@@ -378,8 +383,8 @@
         "path": ".github/workflows/scorecard.yml"
       },
       {
-        "commits": 23,
-        "lines": 480,
+        "commits": 24,
+        "lines": 495,
         "path": "CHANGELOG.md"
       },
       {
@@ -413,8 +418,8 @@
         "path": "README.ja.md"
       },
       {
-        "commits": 2,
-        "lines": 22,
+        "commits": 4,
+        "lines": 24,
         "path": "README.md"
       },
       {
@@ -443,28 +448,28 @@
         "path": "SHIP_GATE.md"
       },
       {
-        "commits": 8,
-        "lines": 292,
+        "commits": 9,
+        "lines": 340,
         "path": "atlas/README.md"
       },
       {
-        "commits": 1,
-        "lines": 79,
+        "commits": 2,
+        "lines": 83,
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 8,
-        "lines": 1456,
+        "commits": 9,
+        "lines": 1672,
         "path": "atlas/page.json"
       },
       {
-        "commits": 8,
-        "lines": 6468,
+        "commits": 9,
+        "lines": 7205,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 8,
-        "lines": 11655,
+        "commits": 9,
+        "lines": 12496,
         "path": "atlas/structure.json"
       },
       {
@@ -508,8 +513,18 @@
         "path": "eval/corpus/prevalence.json"
       },
       {
-        "commits": 2,
-        "lines": 82,
+        "commits": 1,
+        "lines": 23,
+        "path": "eval/docker/labeler-requirements.in"
+      },
+      {
+        "commits": 1,
+        "lines": 1435,
+        "path": "eval/docker/labeler-requirements.txt"
+      },
+      {
+        "commits": 3,
+        "lines": 109,
         "path": "eval/docker/labeler.Dockerfile"
       },
       {
@@ -788,23 +803,188 @@
         "path": "eval/vendor/quixbugs/python_programs/to_base.py"
       },
       {
+        "commits": 1,
+        "lines": 0,
+        "path": "fuzz/corpus/citations_and_lenses/01_lens_valid_fenced.seed"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "fuzz/corpus/citations_and_lenses/02_lens_nan_confidence.seed"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "fuzz/corpus/citations_and_lenses/03_lens_deep_json.seed"
+      },
+      {
+        "commits": 1,
+        "lines": 1,
+        "path": "fuzz/corpus/citations_and_lenses/04_groundedness_nan.seed"
+      },
+      {
+        "commits": 1,
+        "lines": 1,
+        "path": "fuzz/corpus/citations_and_lenses/05_citations_array.seed"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "fuzz/corpus/citations_and_lenses/06_numeric_units.seed"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "fuzz/corpus/citations_and_lenses/07_submodularity.seed"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "fuzz/corpus/security/01_clean_ascii.seed"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "fuzz/corpus/security/02_zero_width.seed"
+      },
+      {
+        "commits": 1,
+        "lines": 1,
+        "path": "fuzz/corpus/security/03_trojan_bidi.seed"
+      },
+      {
+        "commits": 1,
+        "lines": 1,
+        "path": "fuzz/corpus/security/04_unicode_tag.seed"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "fuzz/corpus/security/05_c0_control.seed"
+      },
+      {
+        "commits": 1,
+        "lines": 1,
+        "path": "fuzz/corpus/security/06_fullwidth_nfkc.seed"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "fuzz/corpus/stripping/01_plain_xml.seed"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "fuzz/corpus/stripping/02_attr_xml.seed"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "fuzz/corpus/stripping/03_unclosed_tag.seed"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "fuzz/corpus/stripping/04_json_cot.seed"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "fuzz/corpus/stripping/05_double_encoded.seed"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "fuzz/corpus/stripping/06_deep_json.seed"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "fuzz/corpus/stripping/07_vendor_trace.seed"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "fuzz/corpus/webhook_and_signing/01_bad_port.seed"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "fuzz/corpus/webhook_and_signing/02_invalid_ipv6_url.seed"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "fuzz/corpus/webhook_and_signing/03_ssrf_loopback.seed"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "fuzz/corpus/webhook_and_signing/04_ssrf_metadata.seed"
+      },
+      {
+        "commits": 1,
+        "lines": 1,
+        "path": "fuzz/corpus/webhook_and_signing/05_hmac_roundtrip.seed"
+      },
+      {
+        "commits": 1,
+        "lines": 1,
+        "path": "fuzz/corpus/webhook_and_signing/06_pem_path_probe.seed"
+      },
+      {
+        "commits": 1,
+        "lines": 3,
+        "path": "fuzz/corpus/webhook_and_signing/07_pem_malformed.seed"
+      },
+      {
+        "commits": 1,
+        "lines": 145,
+        "path": "fuzz/fuzz_citations_and_lenses.py"
+      },
+      {
+        "commits": 1,
+        "lines": 118,
+        "path": "fuzz/fuzz_common.py"
+      },
+      {
+        "commits": 1,
+        "lines": 95,
+        "path": "fuzz/fuzz_security.py"
+      },
+      {
+        "commits": 1,
+        "lines": 111,
+        "path": "fuzz/fuzz_stripping.py"
+      },
+      {
+        "commits": 1,
+        "lines": 121,
+        "path": "fuzz/fuzz_webhook_and_signing.py"
+      },
+      {
         "commits": 3,
         "lines": 24,
         "path": "npm/bin/prism.js"
       },
       {
-        "commits": 8,
-        "lines": 16,
+        "commits": 1,
+        "lines": 34,
+        "path": "npm/package-lock.json"
+      },
+      {
+        "commits": 9,
+        "lines": 18,
         "path": "npm/package.json"
       },
       {
-        "commits": 14,
-        "lines": 134,
+        "commits": 15,
+        "lines": 147,
         "path": "pyproject.toml"
       },
       {
-        "commits": 3,
-        "lines": 36,
+        "commits": 4,
+        "lines": 44,
         "path": "scripts/verify.py"
       },
       {
@@ -828,14 +1008,19 @@
         "path": "site/src/content/docs/handbook/reference.md"
       },
       {
-        "commits": 7,
-        "lines": 14,
+        "commits": 8,
+        "lines": 16,
         "path": "src/prism/__init__.py"
       },
       {
         "commits": 9,
         "lines": 1466,
         "path": "src/prism/cli/main.py"
+      },
+      {
+        "commits": 1,
+        "lines": 13,
+        "path": "src/prism/core/citations.py"
       },
       {
         "commits": 4,
@@ -968,9 +1153,14 @@
         "path": "src/prism/http/app.py"
       },
       {
-        "commits": 1,
-        "lines": 4,
+        "commits": 2,
+        "lines": 17,
         "path": "src/prism/http/webhook.py"
+      },
+      {
+        "commits": 1,
+        "lines": 5,
+        "path": "src/prism/lenses/base.py"
       },
       {
         "commits": 2,
@@ -1081,6 +1271,11 @@
         "commits": 2,
         "lines": 140,
         "path": "tests/integration/test_sycophancy_panel_engine.py"
+      },
+      {
+        "commits": 1,
+        "lines": 194,
+        "path": "tests/test_fuzz_harnesses.py"
       },
       {
         "commits": 2,
@@ -1253,8 +1448,8 @@
         "path": "tests/unit/test_webhook.py"
       },
       {
-        "commits": 13,
-        "lines": 2754,
+        "commits": 14,
+        "lines": 7522,
         "path": "uv.lock"
       }
     ]
@@ -1263,9 +1458,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-07T20:54:52.466Z",
+  "generatedAt": "2026-12-09T04:06:56.327Z",
   "generatedFrom": {
-    "commit": "4a46a2da9e913ade71e4f3e0af3cc7b92ae6dafa"
+    "commit": "2ff7a81415b6dfaf5992fec7d7454c95ed373fdd"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -1371,16 +1566,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-07T09:35:34-05:00",
+    "headDate": "2026-12-07T16:50:44-05:00",
     "inScopeFiles": 373,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 63,
+    "qualifyingCommits": 64,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-10T14:35:34.000Z",
+    "since": "2026-06-10T21:50:44.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

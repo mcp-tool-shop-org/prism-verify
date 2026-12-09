@@ -121,118 +121,26 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 38,
+      "added": 0,
       "assigned": 0,
-      "changed": 16,
+      "changed": 7,
       "moved": 0,
-      "parts": 10,
+      "parts": 3,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "import-added",
-        "sentence": "fuzz now imports core.",
-        "subjects": [
-          "fuzz",
-          "core"
-        ]
-      },
-      {
-        "kind": "import-added",
-        "sentence": "fuzz now imports lenses.",
-        "subjects": [
-          "fuzz",
-          "lenses"
-        ]
-      },
-      {
-        "kind": "import-added",
-        "sentence": "fuzz now imports receipts.",
-        "subjects": [
-          "fuzz",
-          "receipts"
-        ]
-      },
-      {
-        "kind": "import-added",
-        "sentence": "And 2 more new imports between parts.",
-        "subjects": []
-      },
-      {
-        "kind": "door",
-        "sentence": "CI's push trigger now also names `fuzz/**` and `uv.lock`.",
-        "subjects": [
-          ".github/workflows/ci.yml"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "CI now also checks fuzz/.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "fuzz/"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "Release now also starts when a tag matching `v*` is pushed.",
-        "subjects": [
-          ".github/workflows/release.yml"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "And 1 more change to a door.",
-        "subjects": []
-      },
-      {
-        "kind": "landing",
-        "sentence": "CHANGELOG.md is now read by .github/workflows/release.yml.",
-        "subjects": [
-          "CHANGELOG.md",
-          ".github/workflows/release.yml"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "fuzz/ is now read by scripts/verify.py.",
-        "subjects": [
-          "fuzz/",
-          "scripts/verify.py"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "fuzz/corpus/security/03_trojan_bidi.seed is now read by tests/test_fuzz_harnesses.py.",
-        "subjects": [
-          "fuzz/corpus/security/03_trojan_bidi.seed",
-          "tests/test_fuzz_harnesses.py"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "And 2 more new writers and readers of places.",
-        "subjects": []
-      },
-      {
-        "kind": "part",
-        "sentence": "fuzz is a new part, drawn from `fuzz/**`.",
-        "subjects": [
-          "fuzz"
-        ]
-      },
-      {
         "kind": "counts",
-        "sentence": "38 files added and 16 changed content, across 10 parts.",
+        "sentence": "Nothing structural changed since 2026-12-07; 7 files changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "1683402fa08259695c0afc3c44caca6857f642a9",
-      "generatedAt": "2026-12-05T18:19:20.146Z"
+      "commit": "4a46a2da9e913ade71e4f3e0af3cc7b92ae6dafa",
+      "generatedAt": "2026-12-07T20:54:52.466Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [],
   "changesTogetherNote": [
@@ -240,7 +148,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 1,
-  "commit": "4a46a2da9e913ade71e4f3e0af3cc7b92ae6dafa",
+  "commit": "2ff7a81415b6dfaf5992fec7d7454c95ed373fdd",
   "defaultBranch": "main",
   "derived": "19 parts, mostly Python (206 files), JavaScript (6), CSS (2), TypeScript (2) and Astro (1). Work enters through 6 doors; the busiest is CI, which reaches 10 parts. It publishes to PyPI and @mcptoolshop/prism-verify to npm. It deploys a site to GitHub Pages. People run prism.",
   "doors": [
@@ -737,7 +645,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-07T20:54:52.466Z",
+  "generatedAt": "2026-12-09T04:06:56.327Z",
   "limits": [
     "2 import sites name a path outside this repository, so what they load is not followed.",
     "3 writes and 5 reads use paths built at run time and are not named here.",

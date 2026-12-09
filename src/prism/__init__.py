@@ -1,3 +1,3 @@
 """Prism — runtime adjudication service for agent workflows."""
 
-__version__ = "1.7.3"
+__version__ = "1.7.4"

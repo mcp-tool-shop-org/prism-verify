@@ -1,27 +1,14 @@
 # prism-verify: how it works
 
-Mapped at 2026-12-07 from commit 4a46a2d by Atlas 1.28.0.
+Mapped at 2026-12-09 from commit 2ff7a81 by Atlas 1.28.0.
 
 ## What this is
 
 19 parts, mostly Python (206 files), JavaScript (6), CSS (2), TypeScript (2) and Astro (1). Work enters through 6 doors; the busiest is CI, which reaches 10 parts. It publishes to PyPI and @mcptoolshop/prism-verify to npm. It deploys a site to GitHub Pages. People run prism.
 
-## What changed since 2026-12-05 (1683402)
+## What changed since 2026-12-07 (4a46a2d)
 
-- fuzz now imports core.
-- fuzz now imports lenses.
-- fuzz now imports receipts.
-- And 2 more new imports between parts.
-- CI's push trigger now also names `fuzz/**` and `uv.lock`.
-- CI now also checks fuzz/.
-- Release now also starts when a tag matching `v*` is pushed.
-- And 1 more change to a door.
-- CHANGELOG.md is now read by .github/workflows/release.yml.
-- fuzz/ is now read by scripts/verify.py.
-- fuzz/corpus/security/03_trojan_bidi.seed is now read by tests/test_fuzz_harnesses.py.
-- And 2 more new writers and readers of places.
-- fuzz is a new part, drawn from `fuzz/**`.
-- 38 files added and 16 changed content, across 10 parts.
+Nothing structural changed since 2026-12-07; 7 files changed content.
 
 ## What comes in
 

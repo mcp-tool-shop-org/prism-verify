@@ -1755,7 +1755,7 @@
       "files": [
         {
           "constantOnly": true,
-          "hash": "a4fb6f320c91b8cabe7b97d68f00ae54e9d0d564bfd8aee7528d5a180fc22286",
+          "hash": "2845bc56d7fba378b5bdf610f17494b078e17f6815dde1c62faa36c8adab0ad9",
           "path": "src/prism/__init__.py"
         },
         {
@@ -4605,11 +4605,11 @@
           "path": "npm/bin/prism.js"
         },
         {
-          "hash": "35a6036d4442dffbab3fee2b85c1ca54b6149e323c1855c1ef3f9df570737179",
+          "hash": "19383ea642e7ddacc7d48904f67c625bc6f26d4b39f76bd6351a1995ad40e874",
           "path": "npm/package-lock.json"
         },
         {
-          "hash": "587451a8d28b5e8f52f77a996c83f09188ea3bd3a7b7195d6e280604c6c0975e",
+          "hash": "f790c9933d652ce8ea48a4c2f9b842dcad33466061689676832384862291b6f9",
           "path": "npm/package.json"
         }
       ],
@@ -5322,7 +5322,7 @@
           "path": ".gitignore"
         },
         {
-          "hash": "1a3fc63821e20abd5376f3c26d3a74886dc63babe08e8bd95db855624b0f8a45",
+          "hash": "5f2171b991cfc3ddfe432015d3017ed3ce514176ad69ded955be8d8e9985eb3c",
           "path": "CHANGELOG.md"
         },
         {
@@ -5354,7 +5354,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "32b89048daa5e7e04327de6813f81ae5664dedf4e0347eb60cf66ef9c26b3500",
+          "hash": "11a6ebdb352379e11c85f3a2018e274265e033eae003b2c2537bdc6cfc31ef99",
           "path": "README.md"
         },
         {
@@ -5382,11 +5382,11 @@
           "path": "codecov.yml"
         },
         {
-          "hash": "b5bf2599efd3094764998b8bc13c8e85648fd8f0d44d085b241b2794679b35ec",
+          "hash": "05563ec9ceb37b4f910483cbcb4e9f06f58d4c2e46d6f25f0761bc5dc4e298ac",
           "path": "pyproject.toml"
         },
         {
-          "hash": "ff5b47c810e0f2569e66a55bff115f22dd16308c2763bd38159caaaad8da0ece",
+          "hash": "54df821266e9a3de55d0fef8551ee1ed08509c26bc4ae7341fca76c80d2b1d8f",
           "path": "uv.lock"
         }
       ],
@@ -8945,7 +8945,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "4a46a2da9e913ade71e4f3e0af3cc7b92ae6dafa",
+    "commit": "2ff7a81415b6dfaf5992fec7d7454c95ed373fdd",
     "tracked": 368
   },
   "landings": [
@@ -9408,7 +9408,7 @@
       "path": "npm/package.json",
       "role": "installed",
       "roleFrom": "door Release, job npm, step Install pinned npm wrapper dependencies: npm ci in npm",
-      "version": "1.7.3"
+      "version": "1.7.4"
     },
     {
       "name": "site",
@@ -9493,7 +9493,7 @@
       "name": "@mcptoolshop/prism-verify",
       "purl": "pkg:npm/%40mcptoolshop/prism-verify",
       "repository": "https://github.com/mcp-tool-shop-org/prism-verify",
-      "version": "1.7.3"
+      "version": "1.7.4"
     }
   ],
   "submodules": [],
