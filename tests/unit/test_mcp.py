@@ -56,6 +56,7 @@ async def test_verify_tool_does_not_require_caller_model(monkeypatch):
     verify = tools["verify"]
     schema = verify.inputSchema
     required = schema["required"]
+    assert "response" in schema["properties"]["artifact_type"]["enum"]
 
     assert "caller_model" not in required  # the SURF-A-004 fix
     assert "caller_model" in schema["properties"]  # still advertised, just optional

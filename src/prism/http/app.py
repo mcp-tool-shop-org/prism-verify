@@ -176,7 +176,7 @@ class VerifyHttpRequest(BaseModel):
 
     artifact: str
     intent: str = Field(min_length=1, max_length=4000)
-    artifact_type: Literal["code", "tool_call", "citations"] = "code"
+    artifact_type: Literal["code", "tool_call", "citations", "response"] = "code"
     caller_family: Literal["anthropic", "openai", "google", "local"]
     caller_model: str = "unknown"
     lenses: str = "auto"

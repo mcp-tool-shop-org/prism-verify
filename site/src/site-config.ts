@@ -24,7 +24,7 @@ export const config: SiteConfig = {
       { label: 'Install (npx)', code: 'npx @mcptoolshop/prism-verify --help' },
       {
         label: 'Verify',
-        code: 'prism verify -a @code.py -i "sort in O(n log n)" --caller-family openai',
+        code: 'PRISM_DEV=1 npx @mcptoolshop/prism-verify verify -a @code.py -i "sort in O(n log n)" --caller-family openai',
       },
     ],
   },
@@ -85,7 +85,7 @@ export const config: SiteConfig = {
         },
         {
           title: 'Verify a receipt cross-tool (no shared secret)',
-          code: 'prism keygen --out signing_key.pem && prism pubkey > prism-pub.pem\nprism verify-receipt receipt.json --public-key prism-pub.pem',
+          code: 'prism keygen --out signing_key.pem && export PRISM_SIGNING_KEY="$PWD/signing_key.pem"\nprism pubkey --pem > prism-pub.pem\nprism verify-receipt receipt.json --public-key prism-pub.pem',
         },
       ],
     },

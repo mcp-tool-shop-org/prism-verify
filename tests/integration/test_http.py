@@ -48,6 +48,7 @@ class FakeEngine:
             confidence=0.9,
             retryable=False,
             lens_results_json="[]",
+            artifact_type=_request.artifact.type.value,
         )
         return VerifyResponse(
             verdict=Verdict(self.verdict),
@@ -219,6 +220,12 @@ class TestReplayAndVerifyReceipt:
         assert resp.status_code == 404
         assert resp.headers["content-type"].startswith("application/problem+json")
 
+    def test_response_endpoint(self, store):
+        client = TestClient(make_app(store))
+        response = client.post("/verify", json=VERIFY_BODY | {"artifact_type": "response"})
+        assert response.status_code == 200
+        assert response.json()["receipt"]["artifact_type"] == "response"
+
     def test_verify_receipt_endpoint(self, store):
         client = TestClient(make_app(store))
         receipt_id = client.post("/verify", json=VERIFY_BODY).json()["receipt"]["id"]
@@ -249,6 +256,16 @@ class TestVerifyReceiptPublicKeyInput:
         resp = client.post("/verify-receipt", json={"receipt": row, "public_key": pub_pem})
         assert resp.status_code == 200
         assert resp.json()["signature_valid"] is True
+
+    def test_invalid_receipt_fields_are_not_server_errors(self, ed_store):
+        store, public = ed_store
+        client = TestClient(make_app(store))
+        row = self._signed_row(store, client)
+        for extra in ({}, {"public_key": public}):
+            for invalid in ({"signature": None}, {"confidence": "1e9999"}, {"alg": []}):
+                resp = client.post("/verify-receipt", json={"receipt": row | invalid, **extra})
+                assert resp.status_code == 200
+                assert resp.json()["signature_valid"] is False
 
     def test_existing_and_missing_paths_are_the_same_clean_400(self, ed_store, tmp_path):
         store, pub_pem = ed_store

@@ -6,6 +6,7 @@ on:
       - "src/**"
       - "tests/**"
       - "fuzz/**"
+      - "eval/docker/**"
       - "pyproject.toml"
       - "uv.lock"
       - ".github/workflows/**"
@@ -66,6 +67,11 @@ jobs:
       - run: uv sync --frozen --python ${{ matrix.python-version }} --all-extras --no-extra nli --no-extra all --no-extra bench
       - run: uv run --no-sync ruff check src/ tests/ fuzz/
       - run: uv run --no-sync mypy src/
+      - name: Exercise the unprivileged Docker labeler and signature runner
+        if: matrix.python-version == '3.12'
+        run: |
+          docker build -t prism-labeler:latest -f eval/docker/labeler.Dockerfile .
+          uv run --no-sync python tests/integration/labeler_smoke.py
       - id: tests
         run: uv run --no-sync pytest --tb=short ${{ env.COVERAGE_LEG == 'true' && '--cov --cov-report=term --cov-report=xml' || '' }} --junitxml=junit.xml
       # The codecov job below uploads what these two steps save; this job

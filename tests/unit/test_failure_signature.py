@@ -9,7 +9,20 @@ from __future__ import annotations
 
 from prism.eval.bigcodebench import load_bigcodebench_offline
 from prism.eval.livecodebench import load_livecodebench_offline
-from prism.eval.sandbox import run_failure_signature
+from prism.eval.sandbox import run_candidate, run_failure_signature
+
+
+def test_isolated_environment_for_both_child_modes(monkeypatch):
+    monkeypatch.setenv("PRISM_TEST_MARKER", "parent-only")
+    code = "import os\ndef f(): return os.getenv('PRISM_TEST_MARKER')"
+    tests = """
+def check(candidate):
+    assert candidate() is None
+def failing_tests(candidate):
+    return [] if candidate() is None else ["unexpected"]
+"""
+    assert run_candidate(code, tests, "f").passed
+    assert run_failure_signature(code, tests, "f") == frozenset()
 
 
 def test_clean_candidate_has_empty_signature() -> None:

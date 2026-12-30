@@ -10,11 +10,15 @@ from __future__ import annotations
 import base64
 import json
 import pickle
+import sys
 import zlib
+from types import SimpleNamespace
 
 import pytest
 
 from prism.eval.livecodebench import (
+    DEFAULT_FIXTURE,
+    HF_REVISION,
     LCB_VERSIONS,
     build_cases,
     decode_private_tests,
@@ -23,6 +27,34 @@ from prism.eval.livecodebench import (
     load_livecodebench_offline,
 )
 from prism.eval.sandbox import run_candidate
+
+
+@pytest.mark.parametrize("data", [pickle.dumps(1), pickle.dumps("[]") + b"x"])
+def test_only_one_legacy_string_is_allowed(data):
+    with pytest.raises(ValueError, match="JSON string"):
+        decode_private_tests(base64.b64encode(zlib.compress(data)).decode())
+
+
+def test_private_test_size_and_shape(monkeypatch):
+    monkeypatch.setattr("prism.eval.livecodebench._MAX_TEST_BYTES", 10)
+    with pytest.raises(ValueError, match="oversized"):
+        decode_private_tests(base64.b64encode(zlib.compress(pickle.dumps("[]"))).decode())
+    with pytest.raises(ValueError, match="list"):
+        decode_private_tests("{}")
+
+
+@pytest.mark.parametrize(("version", "count"), [("release_v2", 2), ("release_latest", 6)])
+def test_online_selects_only_pinned_data(monkeypatch, version, count):
+    def load(reader, *, data_files, split, streaming):
+        assert reader == "json" and split == "test" and streaming
+        files = data_files["test"]
+        assert len(files) == count
+        assert all(f"/resolve/{HF_REVISION}/" in url for url in files)
+        assert files[0].endswith("/test.jsonl") and files[-1].endswith(f"/test{count}.jsonl")
+        return [json.loads(line) for line in DEFAULT_FIXTURE.read_text().splitlines()]
+
+    monkeypatch.setitem(sys.modules, "datasets", SimpleNamespace(load_dataset=load))
+    assert load_livecodebench(version, limit=2) == load_livecodebench_offline()
 
 
 def test_offline_keeps_functional_skips_stdin() -> None:

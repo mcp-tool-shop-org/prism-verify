@@ -246,8 +246,7 @@ def _is_unrunnable(outcome: ExecOutcome) -> bool:
     """An ERROR whose stderr names a missing import: the env lacks the lib (label undefined).
 
     Such an artifact is SKIPPED (never labeled buggy) — a missing dependency is not a code defect.
-    It's how a lib-bearing problem that couldn't reach the container (Docker absent) avoids
-    corrupting the corpus with false bugs.
+    The container may lack a specific library even after the image preflight passes.
     """
     return outcome.status == "error" and any(m in outcome.detail for m in _UNRUNNABLE_MARKERS)
 
@@ -309,11 +308,13 @@ async def build_family_corpus(
     refs = contamination_refs or []
 
     # Probe Docker ONCE (only when a problem needs it) and reuse the verdict for every label call —
-    # avoids a `docker version` subprocess per artifact and keeps stdlib-only builds Docker-free.
-    docker_ok = docker_available() if any(p.libs for p in problems) else False
+    # Avoid a Docker inspect per artifact and fail before paying for generation.
+    needs_image = any(p.libs for p in problems)
+    if needs_image and not docker_available():
+        raise RuntimeError("Required Docker labeler unavailable for library problems")
 
     def _container_check(**_kwargs: object) -> bool:
-        return docker_ok
+        return needs_image
 
     async def _label(code: str, problem: ProblemSpec) -> ExecOutcome:
         return await asyncio.to_thread(

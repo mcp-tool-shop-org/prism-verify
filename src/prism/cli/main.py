@@ -87,7 +87,7 @@ def cli() -> None:
 @click.option(
     "--type",
     "artifact_type",
-    type=click.Choice(["code", "tool_call", "citations"]),
+    type=click.Choice(["code", "tool_call", "citations", "response"]),
     default="code",
     help="Artifact type (citations = a JSON array of citations to verify)",
 )
@@ -342,6 +342,8 @@ def verify_receipt(receipt_file: str, public_key: str | None) -> None:
 
     from prism.receipts.signing import ALG_HMAC, SigningSecretError
 
+    if not isinstance(receipt, dict):
+        raise click.ClickException("Expected a receipt JSON object.")
     alg = receipt.get("alg", ALG_HMAC)
     if public_key is not None:
         from prism.receipts.store import verify_receipt_dict
@@ -379,15 +381,15 @@ def keygen(out_path: str | None) -> None:
     private_pem, public_pem, kid = generate_keypair()
     if out_path:
         import os
-        import stat
         from pathlib import Path
 
         path = Path(out_path).expanduser()
-        path.write_text(private_pem)
         try:
-            os.chmod(path, stat.S_IRUSR | stat.S_IWUSR)  # 600 (no-op on Windows)
-        except OSError:
-            pass
+            path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+            with open(path, "x", opener=lambda name, flags: os.open(name, flags, 0o600)) as f:
+                f.write(private_pem)
+        except OSError as exc:
+            raise click.ClickException(f"Cannot create signing key: {exc}") from exc
         click.echo(
             json.dumps(
                 {"private_key_written": str(path), "kid": kid, "public_key": public_pem}, indent=2
@@ -401,7 +403,8 @@ def keygen(out_path: str | None) -> None:
 
 
 @cli.command()
-def pubkey() -> None:
+@click.option("--pem", is_flag=True, help="Write only public-key PEM to stdout.")
+def pubkey(pem: bool) -> None:
     """Print the configured Ed25519 public key + key id — the key consumers verify receipts with."""
     from prism.receipts.signing import (
         ALG_ED25519,
@@ -422,6 +425,9 @@ def pubkey() -> None:
             err=True,
         )
         sys.exit(1)
+    if pem:
+        click.echo(active.public_key_pem(), nl=False)
+        return
     click.echo(
         json.dumps(
             {"kid": active.kid, "alg": ALG_ED25519, "public_key": active.public_key_pem()}, indent=2

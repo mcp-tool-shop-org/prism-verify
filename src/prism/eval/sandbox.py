@@ -23,6 +23,7 @@ timeout, and minimal-env child process are the proportionate control for the v1 
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -145,6 +146,11 @@ _real_exit(rc)
 '''
 
 
+def _child_env() -> dict[str, str]:
+    # Windows needs the system directory to load its runtime libraries.
+    return {"SystemRoot": os.environ["SystemRoot"]} if os.name == "nt" else {}
+
+
 def write_runner_dir(
     target: Path, code: str, test_code: str, entry_point: str, *, mode: str = "label"
 ) -> Path:
@@ -196,7 +202,8 @@ def run_failure_signature(
         runner = write_runner_dir(d, code, test_code, entry_point, mode="signature")
         try:
             proc = subprocess.run(
-                [sys.executable, str(runner)],
+                [sys.executable, "-I", str(runner)],
+                env=_child_env(),
                 cwd=str(d),
                 capture_output=True,
                 timeout=timeout_s,
@@ -243,7 +250,8 @@ def run_candidate(
         runner = write_runner_dir(d, code, test_code, entry_point)
         try:
             proc = subprocess.run(
-                [sys.executable, str(runner)],
+                [sys.executable, "-I", str(runner)],
+                env=_child_env(),
                 cwd=str(d),
                 capture_output=True,
                 timeout=timeout_s,

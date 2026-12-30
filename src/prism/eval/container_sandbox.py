@@ -9,9 +9,7 @@ a wall-clock timeout (a runaway is killed and labeled buggy, never hangs the bui
 
 ROUTE BY LIBS (the director's choice): a problem whose ProblemSpec.libs is non-empty is labeled in
 the container; a stdlib-only problem (most LiveCodeBench-functional) takes the fast in-process
-sandbox. If the container is requested but Docker is unavailable, it falls back to the in-process
-sandbox -- a then-missing lib surfaces as a ModuleNotFoundError ERROR that familygen SKIPS, never
-mislabeled buggy.
+sandbox. Requested containers require a working daemon and a local labeler image.
 
 Build the image once (CI or operator):
     docker build -t prism-labeler:latest -f eval/docker/labeler.Dockerfile .
@@ -61,10 +59,13 @@ DEFAULT_IMAGE = os.environ.get("PRISM_LABELER_IMAGE", "prism-labeler:latest")
 RunnerFn = Callable[..., "subprocess.CompletedProcess[bytes]"]
 
 
-def docker_available(*, docker_cmd: str = "docker", runner: RunnerFn = subprocess.run) -> bool:
-    """True iff ``docker version`` succeeds — the preflight the router gates container use on."""
+def docker_available(
+    *, docker_cmd: str = "docker", image: str = DEFAULT_IMAGE, runner: RunnerFn = subprocess.run
+) -> bool:
+    """Inspect the exact local image. This also requires a reachable Docker daemon."""
     try:
-        proc = runner([docker_cmd, "version"], capture_output=True, timeout=20, check=False)
+        proc = runner([docker_cmd, "image", "inspect", image],
+                      capture_output=True, timeout=20, check=False)
     except (OSError, subprocess.SubprocessError):
         return False
     return proc.returncode == 0
@@ -82,7 +83,7 @@ def _docker_argv(
 ) -> list[str]:
     """The isolated ``docker run`` argv shared by the label + signature container paths."""
     return [
-        docker_cmd, "run", "--rm",
+        docker_cmd, "run", "--rm", "--pull=never",
         "--name", name,
         "--network", "none",
         "--memory", f"{memory_mb}m",
@@ -104,7 +105,12 @@ def _docker_run(
 ) -> subprocess.CompletedProcess[bytes] | None:
     """Run the container with timeout margin; kill + return None on a wall-clock blow."""
     try:
-        return runner(argv, capture_output=True, timeout=timeout_s + 30.0, check=False)
+        proc = runner(argv, capture_output=True, timeout=timeout_s + 30.0, check=False)
+        if proc.returncode in (125, 126, 127) or b"can't open file '/work/runner.py'" in (
+            proc.stderr or b""
+        ):
+            raise RuntimeError(f"Docker labeler failed to start (exit {proc.returncode})")
+        return proc
     except subprocess.TimeoutExpired:
         # Best-effort: stop the lingering container (the client was killed, not the engine).
         try:
@@ -112,6 +118,16 @@ def _docker_run(
         except (OSError, subprocess.SubprocessError):
             pass
         return None
+
+
+def _mount_dir(tmp: str, code: str, test_code: str, entry_point: str, mode: str) -> Path:
+    # Keep the parent private on the host. Only the read-only child is mounted for uid 10001.
+    work = Path(tmp) / "work"
+    write_runner_dir(work, code, test_code, entry_point, mode=mode)
+    work.chmod(0o755)
+    for item in work.iterdir():
+        item.chmod(0o644)
+    return work
 
 
 def run_candidate_in_container(
@@ -133,9 +149,8 @@ def run_candidate_in_container(
     executes in a ``--network none``, read-only, resource-capped container carrying the lib set.
     """
     with tempfile.TemporaryDirectory(prefix="prism-clabel-") as tmp:
-        d = Path(tmp)
-        write_runner_dir(d, code, test_code, entry_point)
-        name = f"prism-labeler-{d.name}"
+        d = _mount_dir(tmp, code, test_code, entry_point, "label")
+        name = f"prism-labeler-{d.parent.name}"
         argv = _docker_argv(
             image, name, d,
             memory_mb=memory_mb, pids_limit=pids_limit, cpus=cpus, docker_cmd=docker_cmd,
@@ -161,9 +176,8 @@ def run_signature_in_container(
 ) -> frozenset[str] | None:
     """The failing-test SET of ``code`` computed inside the container (for lib-bearing problems)."""
     with tempfile.TemporaryDirectory(prefix="prism-csig-") as tmp:
-        d = Path(tmp)
-        write_runner_dir(d, code, test_code, entry_point, mode="signature")
-        name = f"prism-sig-{d.name}"
+        d = _mount_dir(tmp, code, test_code, entry_point, "signature")
+        name = f"prism-sig-{d.parent.name}"
         argv = _docker_argv(
             image, name, d,
             memory_mb=memory_mb, pids_limit=pids_limit, cpus=cpus, docker_cmd=docker_cmd,
@@ -188,11 +202,12 @@ def label_candidate(
     """Route to the right labeler: container for lib-bearing problems, else the fast sandbox.
 
     A problem needs the container iff it declares third-party ``libs`` (or ``force_container``).
-    If the container is needed but Docker is unavailable, it falls back to the in-process sandbox —
-    a then-missing lib surfaces as a ``ModuleNotFoundError`` ERROR familygen treats as unrunnable.
+    Never run a container-required candidate on the host.
     """
     needs_container = force_container or bool(problem.libs)
-    if needs_container and container_check(docker_cmd=docker_cmd, runner=runner):
+    if needs_container:
+        if not container_check(docker_cmd=docker_cmd, image=image, runner=runner):
+            raise RuntimeError(f"Required Docker labeler unavailable: {image}")
         return run_candidate_in_container(
             code,
             problem.test_code,
@@ -222,7 +237,9 @@ def signature_candidate(
     container, stdlib-only in the in-process sandbox. None means undefined (treated as a non-match).
     """
     needs_container = force_container or bool(problem.libs)
-    if needs_container and container_check(docker_cmd=docker_cmd, runner=runner):
+    if needs_container:
+        if not container_check(docker_cmd=docker_cmd, image=image, runner=runner):
+            raise RuntimeError(f"Required Docker labeler unavailable: {image}")
         return run_signature_in_container(
             code,
             problem.test_code,
