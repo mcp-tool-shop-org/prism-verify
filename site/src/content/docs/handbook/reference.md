@@ -9,11 +9,11 @@ sidebar:
 
 | Command | What it does |
 |---|---|
-| `prism verify -a <artifact> -i <intent> --caller-family <fam>` | Verify an artifact. `-a @file` reads a file. `--type code\|tool_call\|citations`, `--provider ollama\|anthropic\|...`, `--gate` for verdict exit codes. |
+| `prism verify -a <artifact> -i <intent> --caller-family <fam>` | Verify an artifact. `-a @file` reads a file. `--type code\|tool_call\|citations\|response`, `--provider ollama\|anthropic\|...`, `--gate` for verdict exit codes. |
 | `prism replay <receipt_id>` | Print a stored receipt + `signature_valid`. |
 | `prism verify-receipt <file> [--public-key <pem>]` | Cryptographically verify a standalone receipt. With `--public-key`, an Ed25519 receipt verifies with no shared secret. |
 | `prism keygen [--out <path>]` | Generate an Ed25519 signing keypair. |
-| `prism pubkey` | Print the configured Ed25519 public key + key id. |
+| `prism pubkey [--pem]` | Print the public key and key id as JSON, or raw PEM with `--pem`. |
 | `prism receipt delete <id>` · `prism receipt prune --older-than <dur> --yes` | Compensators for the receipt store. |
 | `prism serve [--host --port]` | Run the HTTP service (needs the `[http]` extra). |
 | `prism eval [--split --runs --offline --family-ab]` | Measure the lenses on the labeled corpus — per-lens P/R, diversity matrix, coverage-gain, calibration. See [Calibration & benchmark](../evaluation/). |

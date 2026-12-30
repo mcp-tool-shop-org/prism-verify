@@ -24,7 +24,7 @@ shared secret**.
 ```bash
 prism keygen --out ~/.prism/signing_key.pem   # generate a keypair
 export PRISM_SIGNING_KEY=~/.prism/signing_key.pem
-prism pubkey > prism-pub.pem                   # publish this to consumers (carries a kid)
+prism pubkey --pem > prism-pub.pem            # public PEM for verify-receipt
 ```
 
 A consumer (for example, role-os) verifies a receipt it did not produce:

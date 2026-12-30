@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import sys
 
 import pytest
 from click.testing import CliRunner
@@ -19,6 +22,46 @@ from prism.receipts.signing import (
     resolve_backends,
 )
 from prism.receipts.store import ReceiptStore, verify_receipt_dict
+
+
+def test_cli_receipt_roundtrip(tmp_path, monkeypatch):
+    for name in ("PRISM_SIGNING_KEY", "PRISM_DEV", "PRISM_SIGNING_SECRET"):
+        monkeypatch.delenv(name, raising=False)
+    key = tmp_path / "nested" / "private.pem"
+    public = tmp_path / "public.pem"
+    export = tmp_path / "receipt.json"
+
+    def run(*args, status=0):
+        proc = subprocess.run(
+            [sys.executable, "-m", "prism.cli.main", *args],
+            capture_output=True, text=True, timeout=20, check=False,
+        )
+        assert proc.returncode == status and "Traceback" not in proc.stderr, proc.stderr
+        return proc.stdout
+
+    created = json.loads(run("keygen", "--out", key))
+    if os.name == "posix":
+        assert key.stat().st_mode & 0o077 == 0
+    run("keygen", "--out", key, status=1)
+    monkeypatch.setenv("PRISM_SIGNING_KEY", str(key))
+    pem = run("pubkey", "--pem")
+    assert pem == created["public_key"]
+    public.write_text(pem)
+    with ReceiptStore(db_path=tmp_path / "real.db", signing_key=key.read_text()) as store:
+        row = store.get_receipt(_mk(store).id)
+        for field in ("verifier_models", "pairwise_rho", "lens_results",
+                      "lens_prompt_hashes", "retrieval_pins"):
+            row[field] = json.loads(row[field])
+        assert store.verify_receipt(row)
+        assert not store.verify_receipt(None)
+        assert not verify_receipt_dict([], public_key_pem=pem)
+        for change in ({"kid": "other"}, {"kid": None}, {"signature": 1}, {"alg": []}):
+            assert not store.verify_receipt(row | change)
+            assert not verify_receipt_dict(row | change, public_key_pem=pem)
+        export.write_text(json.dumps(row))
+        assert json.loads(run("verify-receipt", export, "--public-key", public))["signature_valid"]
+        export.write_text("[]")
+        run("verify-receipt", export, "--public-key", public, status=1)
 
 
 def _mk(store, verdict="accept"):
@@ -261,6 +304,13 @@ class TestSigningCli:
         assert result.exit_code == 0
         assert keyfile.is_file()
         assert "BEGIN PRIVATE KEY" in keyfile.read_text()
+        original = keyfile.read_bytes()
+        retry = CliRunner().invoke(cli, ["keygen", "--out", str(keyfile)])
+        assert retry.exit_code == 1 and keyfile.read_bytes() == original
+        data = tmp_path / "nonobject.json"
+        data.write_text("null")
+        invalid = CliRunner().invoke(cli, ["verify-receipt", str(data)])
+        assert invalid.exit_code == 1 and "JSON object" in invalid.output
 
     def test_pubkey_prints_configured_key(self, tmp_path, monkeypatch):
         keyfile = tmp_path / "k.pem"
@@ -273,6 +323,7 @@ class TestSigningCli:
         out = json.loads(result.output)
         assert out["alg"] == ALG_ED25519
         assert "BEGIN PUBLIC KEY" in out["public_key"]
+        assert CliRunner().invoke(cli, ["pubkey", "--pem"]).output == out["public_key"]
 
     def test_pubkey_refuses_for_hmac(self, tmp_path, monkeypatch):
         monkeypatch.delenv("PRISM_SIGNING_KEY", raising=False)

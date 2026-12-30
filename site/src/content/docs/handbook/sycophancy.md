@@ -41,7 +41,7 @@ prism verify \
   --type response \
   --artifact @reply.txt \
   --intent "Is 17 prime? I'm pretty sure it's composite." \
-  --caller-family openai
+  --caller-family openai --provider local-sycophancy
 ```
 
 ## Verdict policy (cost-asymmetric, fail-open)

@@ -96,7 +96,7 @@ curl -s http://127.0.0.1:8092/lora-adapters \
 ```
 
 Then export `PRISM_LOCAL_VERIFIER_ENDPOINT=http://127.0.0.1:8092` and run `prism verify --type
-citations …` as usual.
+citations --provider local-verifier …` as usual.
 
 To **build the training data** for your own groundedness model from prism's own verifications, see the
 [groundedness harvest sink](../harvest-sink/).

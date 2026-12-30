@@ -33,7 +33,7 @@ uv tool install prism-verify        # or: pipx install prism-verify
 Zero Python? Use the npm launcher (downloads + SHA256-verifies a prebuilt binary):
 
 ```bash
-npx @mcptoolshop/prism-verify verify --artifact @file.py --intent "..." --caller-family openai
+PRISM_DEV=1 npx @mcptoolshop/prism-verify verify --artifact @file.py --intent "..." --caller-family openai
 ```
 
 Or add it as a library — extras: `[anthropic]` `[openai]` `[google]` `[mcp]` `[http]` `[all]`:

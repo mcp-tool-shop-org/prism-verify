@@ -7,11 +7,16 @@ fallback paths exercise the real in-process sandbox.
 from __future__ import annotations
 
 import subprocess
+import sys
+from pathlib import Path
+
+import pytest
 
 from prism.eval.container_sandbox import (
     docker_available,
     label_candidate,
     run_candidate_in_container,
+    signature_candidate,
 )
 from prism.eval.familygen import ProblemSpec
 
@@ -99,11 +104,40 @@ def test_router_stdlib_problem_uses_in_process_sandbox() -> None:
     assert r.calls == []  # never touched docker
 
 
-def test_router_falls_back_when_docker_unavailable() -> None:
+@pytest.mark.parametrize("route", [label_candidate, signature_candidate])
+@pytest.mark.parametrize("force", [True, False])
+def test_container_required(route, force):
     spec = ProblemSpec(
         id="p", intent="i", entry_point="g",
         test_code="def check(candidate):\n    assert candidate() == 1\n",
-        libs=("numpy",),
+        libs=() if force else ("numpy",),
     )
-    out = label_candidate("def g():\n    return 1\n", spec, container_check=lambda **_k: False)
-    assert out.passed is True  # fell back to the in-process sandbox (no numpy import needed here)
+
+    def missing(argv, **kwargs):
+        assert argv == ["docker", "image", "inspect", "local:required"]
+        return subprocess.CompletedProcess(argv, 1, b"", b"missing")
+
+    with pytest.raises(RuntimeError, match="local:required"):
+        route("def g(): return 1", spec, force_container=force,
+              runner=missing, image="local:required")
+
+
+@pytest.mark.parametrize("route", [label_candidate, signature_candidate])
+def test_readable_mount_and_startup_failure(route):
+    spec = ProblemSpec(id="p", intent="i", entry_point="x", test_code="def check(c): pass")
+
+    def inspect_mount(argv, **kwargs):
+        assert "--pull=never" in argv
+        volume = argv[argv.index("-v") + 1]
+        assert volume.endswith(":/work:ro")
+        work = Path(volume.removesuffix(":/work:ro"))
+        assert (work / "runner.py").is_file()
+        if sys.platform != "win32":
+            assert work.parent.stat().st_mode & 0o077 == 0
+            assert work.stat().st_mode & 0o005 == 5
+            assert all(item.stat().st_mode & 0o004 for item in work.iterdir())
+        return subprocess.CompletedProcess(argv, 125, b"", b"startup failed")
+
+    with pytest.raises(RuntimeError, match="failed to start"):
+        route("x = 1", spec, force_container=True,
+              runner=inspect_mount, container_check=lambda **k: True)

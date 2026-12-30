@@ -83,7 +83,7 @@ def create_server() -> Any:
                         },
                         "artifact_type": {
                             "type": "string",
-                            "enum": ["code", "tool_call", "citations"],
+                            "enum": ["code", "tool_call", "citations", "response"],
                             "default": "code",
                             "description": (
                                 "Type of artifact (citations = a JSON array of citations to verify)"

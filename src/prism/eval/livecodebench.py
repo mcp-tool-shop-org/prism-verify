@@ -6,9 +6,7 @@ post-cutoff temporal holdout — the contamination control a same-family self-pr
 
 VERIFIED recipe (HF dataset card + the repo loader + datasets-version issues, 2026-06-14):
 
-  * SCRIPT-based dataset: ``load_dataset("livecodebench/code_generation_lite", split="test",
-    version_tag="release_v6", trust_remote_code=True)``. Works on ``datasets`` 3.x; ``datasets>=4``
-    REMOVES dataset scripts (our ``[bench]`` pin is ``datasets<4`` — load-bearing).
+  * Stream JSONL files from a pinned dataset snapshot using the built-in JSON reader.
   * Every column arrives as a STRING. ``question_content`` is the prompt; ``public_test_cases`` is a
     JSON string; ``private_test_cases`` is JSON, else base64 -> zlib -> pickle -> json (the hot path
     in the lite set); ``metadata`` is a JSON string whose ``func_name`` is the entry point.
@@ -17,9 +15,7 @@ VERIFIED recipe (HF dataset card + the repo loader + datasets-version issues, 20
     not the ``check(candidate)`` contract — so the loader keeps FUNCTIONAL problems only and records the
     skipped stdin count. ``contest_date`` (ISO-8601) drives the date-window holdout.
 
-SECURITY: the online path runs the dataset repo's LOADING SCRIPT (``trust_remote_code=True``) — arbitrary
-code from the HF repo at load time. That is the upstream's design; pin the dataset revision in a real run
-and treat it as a trusted-source dependency. The OFFLINE fixture path runs no remote code.
+Online and offline rows share a data-only decoder. The online reader uses a fixed dataset revision.
 
 The functional test cases (per-arg JSON literals) are parsed to ``(args, expected)`` at LOAD time (here,
 unit-testable) and baked into a trivial ``check(candidate)`` that instantiates ``Solution`` and calls the
@@ -34,7 +30,7 @@ import ast
 import base64
 import hashlib
 import json
-import pickle  # noqa: S403 - used ONLY to decode the dataset's own test-case blobs (see decode note)
+import pickletools
 import re
 import zlib
 from dataclasses import asdict
@@ -44,6 +40,8 @@ from pathlib import Path
 from prism.eval.familygen import ProblemSpec
 
 HF_DATASET = "livecodebench/code_generation_lite"
+HF_REVISION = "0fe84c3912ea0c4d4a78037083943e8f0c4dd505"
+_MAX_TEST_BYTES = 64 * 1024 * 1024
 DEFAULT_VERSION = "release_v6"
 LCB_VERSIONS = (
     "release_v1", "release_v2", "release_v3", "release_v4", "release_v5", "release_v6",
@@ -67,18 +65,34 @@ def _slug(text: str) -> str:
     return re.sub(r"[^A-Za-z0-9]+", "-", text).strip("-").lower()
 
 
-def decode_private_tests(blob: str) -> list[dict[str, object]]:
-    """Decode ``private_test_cases`` with the EXACT LiveCodeBench chain: JSON first, else b64/zlib/pickle.
+def _legacy_json(blob: str) -> str:
+    """Read one Unicode literal from the legacy wire format without running a pickle VM."""
+    stream = zlib.decompressobj()
+    raw = stream.decompress(base64.b64decode(blob, validate=True), _MAX_TEST_BYTES + 1)
+    if not stream.eof or stream.unused_data or len(raw) > _MAX_TEST_BYTES:
+        raise ValueError("Invalid or oversized private test data")
+    text = None
+    for op, value, pos in pickletools.genops(raw):
+        if op.name in {"PROTO", "FRAME", "MEMOIZE", "BINPUT", "LONG_BINPUT"}:
+            continue
+        if op.name in {"BINUNICODE", "SHORT_BINUNICODE", "BINUNICODE8"} and text is None:
+            text = value
+        elif op.name == "STOP" and pos == len(raw) - 1 and isinstance(text, str):
+            return text
+        else:
+            raise ValueError("Expected only a JSON string in private test data")
+    raise ValueError("Incomplete private test data")
 
-    The pickled payload is itself a JSON string, so ``json.loads`` runs AFTER ``pickle.loads`` (do not
-    reorder). ``pickle`` is used only on the dataset's OWN blob — not on candidate output — but it is
-    still remote data, so a real run should pin the dataset revision.
-    """
+
+def decode_private_tests(blob: str) -> list[dict[str, object]]:
+    """Accept plain JSON or a compressed legacy string containing JSON."""
     try:
         parsed = json.loads(blob)
-    except (json.JSONDecodeError, ValueError):
-        parsed = json.loads(pickle.loads(zlib.decompress(base64.b64decode(blob.encode("utf-8")))))  # noqa: S301
-    return list(parsed)
+    except json.JSONDecodeError:
+        parsed = json.loads(_legacy_json(blob))
+    if not isinstance(parsed, list) or not all(isinstance(item, dict) for item in parsed):
+        raise ValueError("Expected a list of test cases")
+    return parsed
 
 
 def _parse_arg(line: str) -> object:
@@ -250,17 +264,19 @@ def _load_hf(
     end_date: str | None,
     max_cases: int,
 ) -> list[ProblemSpec]:
-    """ONLINE path: lazy-import ``datasets``, run the dataset's loading script, keep functional rows."""
+    """ONLINE path: lazy-import ``datasets``, stream pinned data files, keep functional rows."""
     try:
         from datasets import load_dataset  # type: ignore[import-not-found, unused-ignore]
     except ImportError as exc:  # pragma: no cover - exercised only without the optional [bench] extra
         raise ImportError(
-            "LiveCodeBench online load needs the HF 'datasets' library (and datasets<4 for the loading "
-            "script). Install: pip install 'prism-verify[bench]'  (the offline fixture path needs neither "
-            "network nor datasets)."
+            "Online loading requires prism-verify[bench]. Offline fixtures need no network."
         ) from exc
 
-    ds = load_dataset(HF_DATASET, split="test", version_tag=version, trust_remote_code=True)
+    # Releases are cumulative: test.jsonl, test2.jsonl, ..., test6.jsonl.
+    count = 6 if version == "release_latest" else int(version.removeprefix("release_v"))
+    root = f"https://huggingface.co/datasets/{HF_DATASET}/resolve/{HF_REVISION}"
+    files = [f"{root}/test.jsonl"] + [f"{root}/test{i}.jsonl" for i in range(2, count + 1)]
+    ds = load_dataset("json", data_files={"test": files}, split="test", streaming=True)
     specs: list[ProblemSpec] = []
     for index, row in enumerate(ds):
         spec = _row_to_spec(dict(row), index=index, max_cases=max_cases)
@@ -284,8 +300,8 @@ def load_livecodebench(
 ) -> list[ProblemSpec]:
     """Load LiveCodeBench FUNCTIONAL problems as ``ProblemSpec``s (stdin problems are skipped).
 
-    ``offline=True`` reads the committed fixture. Otherwise the HF online path runs the dataset's loading
-    script (``version_tag``, ``trust_remote_code=True`` — needs ``datasets<4``). ``start_date`` /
+    ``offline=True`` reads the committed fixture. Otherwise stream the pinned dataset's JSONL files.
+    ``start_date`` /
     ``end_date`` (YYYY-MM-DD) apply the contest-date holdout — set ``start_date`` after a family's cutoff.
     ``max_cases`` bounds the baked test cases per problem (real LCB problems can carry MBs of tests).
     """

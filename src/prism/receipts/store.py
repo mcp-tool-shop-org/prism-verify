@@ -76,6 +76,7 @@ from prism.core.types import (
     Receipt,
 )
 from prism.receipts.signing import (
+    ALG_ED25519,
     ALG_HMAC,
     DEV_KID,
     Ed25519Backend,
@@ -510,43 +511,11 @@ class ReceiptStore:
         return self._verify_row(receipt)
 
     def _verify_row(self, data: dict[str, Any]) -> bool:
-        alg = data.get("alg") or ALG_HMAC
-        backend = self._verifiers.get(alg)
-        if backend is None:
-            # We hold no key for this algorithm — cannot verify (e.g. an Ed25519-only store asked
-            # to verify a legacy HMAC receipt without the HMAC secret).
+        if not isinstance(data, dict):
             return False
-        if _dev_kid_untrusted(data.get("kid")):
-            # Well-known dev key is forgeable by anyone; refuse it outside PRISM_DEV (RCPT-A-003).
-            return False
-        try:
-            schema_version = int(data.get("schema_version") or 1)
-            sign_data = _build_sign_data(
-                schema_version=schema_version,
-                receipt_id=data["id"],
-                pre_strip_hash=data["pre_strip_hash"],
-                post_strip_hash=data["post_strip_hash"],
-                timestamp=data["timestamp"],
-                verifier_models=json.loads(data["verifier_models"]),
-                pairwise_rho=json.loads(data["pairwise_rho"]),
-                verdict=data["verdict"],
-                reasoning_visibility_mode=data["reasoning_visibility_mode"],
-                confidence=data["confidence"],
-                retryable=bool(data["retryable"]),
-                lens_results_json=data["lens_results"],
-                lens_prompt_hashes=json.loads(data.get("lens_prompt_hashes") or "{}"),
-                artifact_type=data.get("artifact_type", "code"),
-                retrieval_pins=json.loads(data.get("retrieval_pins") or "[]"),
-                alg=alg,
-                kid=data.get("kid", ""),
-            )
-            signature = data["signature"]
-            canonical = _canonical_for(schema_version, sign_data)
-        except (KeyError, TypeError, ValueError, json.JSONDecodeError):
-            # A malformed / incomplete receipt is simply not validly signed — never a crash.
-            # (Includes a v5 receipt whose float fields are non-finite — unparseable, so not valid.)
-            return False
-        return backend.verify(canonical, signature)
+        alg = data.get("alg", ALG_HMAC)
+        backend = self._verifiers.get(alg) if isinstance(alg, str) else None
+        return _verify_with_backend(data, backend)
 
     def delete_receipt(self, receipt_id: str) -> bool:
         """Delete a single receipt by ID; returns True if a row was removed.
@@ -599,23 +568,33 @@ def verify_receipt_dict(
     is supplied. Pass ``allow_key_path=False`` when ``public_key_pem`` comes from an untrusted
     caller (HTTP): it is then inline PEM only and is never opened as a file path.
     """
-    alg = receipt.get("alg") or ALG_HMAC
+    if not isinstance(receipt, dict):
+        return False
+    alg = receipt.get("alg", ALG_HMAC)
     backend: SigningBackend | None = None
     if alg == ALG_HMAC and signing_secret is not None:
         from prism.receipts.signing import HmacBackend
 
         backend = HmacBackend(signing_secret)
-    elif alg != ALG_HMAC and public_key_pem is not None:
+    elif alg == ALG_ED25519 and isinstance(public_key_pem, str):
         try:
             backend = Ed25519Backend.from_public_pem(
                 public_key_pem, allow_path=allow_key_path
             )
         except SigningSecretError:
             return False  # an unparseable public key cannot verify anything
-    if backend is None:
+    return _verify_with_backend(receipt, backend)
+
+
+def _verify_with_backend(receipt: dict[str, Any], backend: SigningBackend | None) -> bool:
+    """Apply identical trust checks and normalization for SQLite and JSON exports."""
+    if backend is None or _dev_kid_untrusted(backend.kid):
         return False
-    if _dev_kid_untrusted(receipt.get("kid")):
-        # The well-known dev key is forgeable by anyone; refuse it outside PRISM_DEV (RCPT-A-003).
+    alg = backend.alg
+    kid = receipt.get("kid", "")
+    if not isinstance(kid, str) or _dev_kid_untrusted(kid):
+        return False
+    if alg == ALG_ED25519 and kid != backend.kid:
         return False
 
     # A malformed / incomplete caller-supplied receipt is simply not validly signed — never crash
@@ -659,7 +638,7 @@ def verify_receipt_dict(
         )
         signature = receipt["signature"]
         canonical = _canonical_for(schema_version, sign_data)
-    except (KeyError, TypeError, ValueError, json.JSONDecodeError):
-        # Includes a v5 receipt with non-finite floats — unparseable, hence not validly signed.
+        return isinstance(signature, str) and backend.verify(canonical, signature)
+    except (KeyError, TypeError, ValueError, ArithmeticError, AttributeError, RecursionError):
+        # Invalid structure, JSON, or out-of-range canonical numbers are invalid receipts.
         return False
-    return backend.verify(canonical, signature)

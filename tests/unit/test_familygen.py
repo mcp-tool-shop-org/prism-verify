@@ -5,7 +5,10 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Awaitable, Callable
+from dataclasses import replace
 from pathlib import Path
+
+import pytest
 
 from prism.eval.familygen import (
     FamilySpec,
@@ -37,6 +40,15 @@ def _make_gen(solutions: dict[tuple[str, str], str]) -> Callable[[str, str, str]
         return solutions.get((model_id, entry), "")
 
     return gen
+
+
+async def test_required_image_preflight(tmp_path, monkeypatch):
+    monkeypatch.setattr("prism.eval.familygen.docker_available", lambda: False)
+    with pytest.raises(RuntimeError, match="Docker labeler"):
+        await build_family_corpus(
+            tmp_path, [FamilySpec("good", "good-model")],
+            problems=[replace(_ADD, libs=("numpy",))], generate_fn=_make_gen({}),
+        )
 
 
 async def test_clean_and_buggy_paths(tmp_path: Path) -> None:
