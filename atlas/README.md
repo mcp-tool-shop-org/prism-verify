@@ -1,14 +1,14 @@
 # prism-verify: how it works
 
-Mapped at 2027-01-02 from commit 3e08ef9 by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit a3c9f91 by Atlas 1.28.0.
 
 ## What this is
 
 19 parts, mostly Python (209 files), JavaScript (6), Astro (3), CSS (2) and TypeScript (2). Work enters through 7 doors; the busiest is CI, which reaches 13 parts. It publishes to PyPI and @mcptoolshop/prism-verify to npm. It deploys a site to GitHub Pages. People run prism and prism-mcp.
 
-## What changed since 2027-01-02 (c51be21)
+## What changed since 2027-01-02 (3e08ef9)
 
-Nothing structural changed since 2027-01-02; 2 files changed content.
+Nothing structural changed since 2027-01-02; 7 files changed content.
 
 ## What comes in
 

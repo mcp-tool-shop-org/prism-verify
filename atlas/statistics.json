@@ -299,7 +299,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "servers",
-      "qualifyingSourceCommits": 6,
+      "qualifyingSourceCommits": 7,
       "rebaseline": null
     },
     {
@@ -347,7 +347,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 11,
+      "qualifyingSourceCommits": 12,
       "rebaseline": null
     }
   ],
@@ -395,8 +395,8 @@
         "path": "README.md"
       },
       {
-        "commits": 12,
-        "lines": 431,
+        "commits": 13,
+        "lines": 446,
         "path": "atlas/README.md"
       },
       {
@@ -405,18 +405,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 12,
-        "lines": 2026,
+        "commits": 13,
+        "lines": 2089,
         "path": "atlas/page.json"
       },
       {
-        "commits": 12,
-        "lines": 8781,
+        "commits": 13,
+        "lines": 8927,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 12,
-        "lines": 14281,
+        "commits": 13,
+        "lines": 14313,
         "path": "atlas/structure.json"
       },
       {
@@ -755,8 +755,8 @@
         "path": "src/prism/eval/sandbox.py"
       },
       {
-        "commits": 5,
-        "lines": 95,
+        "commits": 6,
+        "lines": 109,
         "path": "src/prism/http/app.py"
       },
       {
@@ -805,8 +805,8 @@
         "path": "tests/integration/test_citations.py"
       },
       {
-        "commits": 3,
-        "lines": 96,
+        "commits": 4,
+        "lines": 180,
         "path": "tests/integration/test_http.py"
       },
       {
@@ -910,9 +910,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2027-01-02T12:51:19.109Z",
+  "generatedAt": "2027-01-02T13:10:48.713Z",
   "generatedFrom": {
-    "commit": "3e08ef90f20466b293c3b2372aa0ac5d7ed5d190"
+    "commit": "a3c9f91ae4609347abe7024867ac1dabe6552ac6"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -926,43 +926,43 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 9,
-      "shared": 9,
+      "either": 10,
+      "shared": 10,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 9,
-      "shared": 9,
+      "either": 10,
+      "shared": 10,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 9,
-      "shared": 9,
+      "either": 10,
+      "shared": 10,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 9,
-      "shared": 9,
+      "either": 10,
+      "shared": 10,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 9,
-      "shared": 9,
+      "either": 10,
+      "shared": 10,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 9,
-      "shared": 9,
+      "either": 10,
+      "shared": 10,
       "strength": 1
     },
     {
@@ -983,16 +983,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2027-01-02T02:54:18-05:00",
+    "headDate": "2027-01-02T07:55:20-05:00",
     "inScopeFiles": 378,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 30,
+    "qualifyingCommits": 31,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-07-06T07:54:18.000Z",
+    "since": "2026-07-06T12:55:20.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

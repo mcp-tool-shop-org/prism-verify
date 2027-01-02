@@ -151,13 +151,36 @@ class LocalVerifierProvider(ModelProvider):
             )
             resp.raise_for_status()
             data = resp.json()
-            content = data["choices"][0]["message"]["content"]
-        except (httpx.HTTPError, KeyError, ValueError, IndexError) as exc:
+        except (httpx.HTTPError, ValueError) as exc:
             elapsed = int((time.monotonic() - start) * 1000)
             log_provider_failure(
                 _NAME, self._model_id, exc, latency_ms=elapsed, status=_status_of(exc)
             )
             raise ProviderError(f"local verifier call failed: {exc}", retryable=True) from exc
+
+        if isinstance(data, dict) and data.get("error"):
+            latency_ms = int((time.monotonic() - start) * 1000)
+            err = ProviderError(f"local verifier API error: {data['error']}", retryable=True)
+            log_provider_failure(
+                _NAME, self._model_id, err, latency_ms=latency_ms, status=resp.status_code
+            )
+            raise err
+
+        choices = data.get("choices") if isinstance(data, dict) else None
+        first = choices[0] if isinstance(choices, list) and choices else None
+        message = first.get("message") if isinstance(first, dict) else None
+        content = message.get("content") if isinstance(message, dict) else None
+        if not isinstance(content, str):
+            latency_ms = int((time.monotonic() - start) * 1000)
+            err = ProviderError(
+                "local verifier returned a malformed response "
+                "(missing choices[0].message.content)",
+                retryable=True,
+            )
+            log_provider_failure(
+                _NAME, self._model_id, err, latency_ms=latency_ms, status=resp.status_code
+            )
+            raise err
 
         verdict = parse_verdict(content)
         if verdict is None:
@@ -170,7 +193,9 @@ class LocalVerifierProvider(ModelProvider):
             raise err
         latency_ms = int((time.monotonic() - start) * 1000)
         log_provider_success(_NAME, self._model_id, latency_ms=latency_ms)
-        return self._build_response(verdict, latency_ms, data.get("usage") or {})
+        raw_usage = data.get("usage") if isinstance(data, dict) else None
+        usage = raw_usage if isinstance(raw_usage, dict) else {}
+        return self._build_response(verdict, latency_ms, usage)
 
     async def health_check(self) -> bool:
         try:
