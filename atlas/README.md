@@ -1,14 +1,14 @@
 # prism-verify: how it works
 
-Mapped at 2027-01-02 from commit a3c9f91 by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit e3f7778 by Atlas 1.28.0.
 
 ## What this is
 
 19 parts, mostly Python (209 files), JavaScript (6), Astro (3), CSS (2) and TypeScript (2). Work enters through 7 doors; the busiest is CI, which reaches 13 parts. It publishes to PyPI and @mcptoolshop/prism-verify to npm. It deploys a site to GitHub Pages. People run prism and prism-mcp.
 
-## What changed since 2027-01-02 (3e08ef9)
+## What changed since 2027-01-02 (a3c9f91)
 
-Nothing structural changed since 2027-01-02; 7 files changed content.
+Nothing structural changed since 2027-01-02; 6 files changed content.
 
 ## What comes in
 
@@ -113,7 +113,7 @@ Start at src/prism/cli/main.py, which leads on to src/prism/core/engine.py and s
 - 2 import sites name a path outside this repository, so what they load is not followed.
 - 3 writes and 5 reads use paths built at run time and are not named here.
 - 2 writes go to places this repository does not track, so they are not listed as generated.
-- 18 writes and 30 reads go to a path their caller passes, not to this repository.
+- 18 writes and 31 reads go to a path their caller passes, not to this repository.
 - 1 read goes to the directory the command is run in (eval/), not to this repository.
 - There is a Dockerfile at eval/docker/labeler.Dockerfile that a workflow builds and none pushes; what ships from it goes from outside this repository, and is not on this page.
 - Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.

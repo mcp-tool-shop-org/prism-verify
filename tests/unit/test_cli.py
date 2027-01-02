@@ -175,3 +175,110 @@ class TestVerifyGate:
         monkeypatch.setattr(cli_main, "_run_verify", _fake)
         result = CliRunner().invoke(cli, ["verify", "-a", "x", "-i", "y"])  # no --gate
         assert result.exit_code == 0
+
+
+class TestCliBoundsAndErrors:
+    @pytest.mark.parametrize(
+        "args",
+        [
+            ["serve", "--port", "0"],
+            ["serve", "--port", "70000"],
+            ["eval", "--runs", "0"],
+            ["eval", "--bench-limit", "0"],
+            ["eval", "--min-problems", "0"],
+            ["verify", "-a", "x", "-i", "y", "--max-latency-ms", "0"],
+            ["calibrate-sycophancy-panel", "--votes", "x.jsonl", "--min-clear", "0"],
+        ],
+    )
+    def test_numeric_option_bounds_rejected(self, args):
+        result = CliRunner().invoke(cli, args)
+        assert result.exit_code == 2
+
+    def test_verify_invalid_openrouter_lineage_exits_cleanly(self, monkeypatch):
+        monkeypatch.setenv("PRISM_DEV", "1")
+        monkeypatch.setenv("OPENROUTER_API_KEY", "sk-test")
+        monkeypatch.setenv("PRISM_VERIFIER_MODEL_OPENROUTER", "anthropic/claude-sonnet-4-6")
+        result = CliRunner().invoke(
+            cli,
+            [
+                "verify",
+                "-a",
+                "def f(): return 1",
+                "-i",
+                "return 1",
+                "--provider",
+                "openrouter",
+            ],
+        )
+        assert result.exit_code != 0
+        assert isinstance(result.exception, SystemExit)
+        assert "Error:" in result.output
+        assert "anthropic" in result.output.lower()
+
+    def test_eval_malformed_corpus_exits_cleanly(self, tmp_path):
+        corpus_dir = tmp_path / "bad_corpus"
+        (corpus_dir / "code").mkdir(parents=True)
+        (corpus_dir / "code" / "public.jsonl").write_text("{not valid json\n", encoding="utf-8")
+        result = CliRunner().invoke(
+            cli,
+            ["eval", "--corpus", str(corpus_dir), "--split", "public", "--offline"],
+        )
+        assert result.exit_code != 0
+        assert isinstance(result.exception, SystemExit)
+        assert "Malformed corpus" in result.output
+
+    def test_round_robin_missing_signing_key_exits_cleanly(self, tmp_path, monkeypatch):
+        for key in ("PRISM_SIGNING_KEY", "PRISM_SIGNING_SECRET", "PRISM_DEV"):
+            monkeypatch.delenv(key, raising=False)
+        fab = tmp_path / "fab"
+        fab.mkdir()
+        (fab / "FAMILYAB_MANIFEST.json").write_text(
+            json.dumps(
+                {
+                    "split": "fresh",
+                    "provenance": {"s1": "fa"},
+                    "problem_of": {"s1": "p1"},
+                    "families": [{"family": "fa", "model_id": "model-a"}],
+                    "content_hash": "abc123",
+                }
+            ),
+            encoding="utf-8",
+        )
+        (fab / "fresh.jsonl").write_text(
+            json.dumps(
+                {
+                    "id": "s1",
+                    "artifact_type": "code",
+                    "content": "def add(a, b): return a + b",
+                    "intent": "Add two numbers",
+                    "positive": False,
+                    "target_lens": "invariant",
+                    "bug_class": "clean",
+                    "expected_verdict": "accept",
+                    "split": "fresh",
+                }
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        result = CliRunner().invoke(
+            cli,
+            [
+                "eval",
+                "--round-robin",
+                "--familyab-corpus",
+                str(fab),
+                "--out",
+                str(tmp_path / "out"),
+            ],
+        )
+        assert result.exit_code != 0
+        assert isinstance(result.exception, SystemExit)
+        assert "Error:" in result.output
+
+    def test_calibrate_help_omits_internal_jargon(self):
+        result = CliRunner().invoke(cli, ["calibrate-sycophancy-panel", "--help"])
+        assert result.exit_code == 0
+        lower = result.output.lower()
+        assert "deferred alpha-fit" not in lower
+        assert "mike-gated" not in lower

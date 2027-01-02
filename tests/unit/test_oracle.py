@@ -9,11 +9,14 @@ UNRESOLVABLE (SEC-A-003), and redirect -> UNRESOLVABLE (SEC-A-004).
 
 from __future__ import annotations
 
+import asyncio
+
 import httpx
+import pytest
 import respx
 
 from prism.core.types import Citation, ExistenceOutcome
-from prism.retrieval.oracle import _DOI, CitationOracle
+from prism.retrieval.oracle import _DOI, CitationOracle, _Record
 
 ARXIV = "https://export.arxiv.org/api/query"
 CROSSREF = "https://api.crossref.org/works"
@@ -345,4 +348,71 @@ async def test_cache_evicts_oldest_first_when_bound_exceeded() -> None:
         # A was evicted -> resolving it again re-fetches (one more network call).
         await oracle.resolve(Citation(claim="x", identifier="2401.00001"))
         assert route.call_count == before + 1
+    await oracle.aclose()
+
+
+# --- In-flight lookup coalescing for concurrent shared identifiers -------------------------------
+
+
+async def test_concurrent_resolve_coalesces_shared_identifier() -> None:
+    oracle = _oracle()
+
+    async def _slow_feed(request: httpx.Request) -> httpx.Response:
+        await asyncio.sleep(0.02)
+        return httpx.Response(200, text=_FEED_2402)
+
+    citations = [
+        Citation(claim="c1", identifier="2402.01817", title="LLMs Cannot Self-Verify"),
+        Citation(claim="c2", identifier="arXiv:2402.01817", title="LLMs Cannot Self-Verify"),
+        Citation(claim="c3", identifier=" 2402.01817 ", title="LLMs Cannot Self-Verify"),
+        Citation(claim="c4", identifier="2402.01817", title="LLMs Cannot Self-Verify"),
+        Citation(claim="c5", identifier="2402.01817", title="Unrelated Tomato Study"),
+    ]
+    with respx.mock:
+        route = respx.get(url__startswith=ARXIV).mock(side_effect=_slow_feed)
+        results = await asyncio.gather(*(oracle.resolve(c) for c in citations))
+    assert route.call_count == 1
+    assert [r.outcome for r in results[:4]] == [ExistenceOutcome.RESOLVED] * 4
+    assert results[4].outcome == ExistenceOutcome.METADATA_MISMATCH
+    assert oracle._inflight == {}
+    await oracle.aclose()
+
+
+async def test_concurrent_resolve_propagates_error_and_clears_inflight(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    oracle = _oracle()
+    calls = 0
+    should_fail = True
+
+    async def _flaky_arxiv(arxiv_id: str) -> _Record:
+        nonlocal calls
+        calls += 1
+        await asyncio.sleep(0.02)
+        if should_fail:
+            raise RuntimeError("transient upstream boom")
+        return _Record(
+            "found",
+            f"{ARXIV}?id_list={arxiv_id}",
+            f"arXiv id {arxiv_id} resolved",
+            title="LLMs Cannot Self-Verify",
+            abstract="Pair an autoregressive LLM with an external verifier.",
+            sha256="abc",
+        )
+
+    monkeypatch.setattr(oracle, "_resolve_arxiv", _flaky_arxiv)
+    cite = Citation(claim="x", identifier="2402.01817", title="LLMs Cannot Self-Verify")
+
+    results = await asyncio.gather(
+        *(oracle.resolve(cite) for _ in range(5)), return_exceptions=True
+    )
+    assert calls == 1
+    assert all(isinstance(r, RuntimeError) and "boom" in str(r) for r in results)
+    assert oracle._inflight == {}
+
+    # A subsequent retry is not stuck on the failed task.
+    should_fail = False
+    retry = await oracle.resolve(cite)
+    assert calls == 2
+    assert retry.outcome == ExistenceOutcome.RESOLVED
     await oracle.aclose()

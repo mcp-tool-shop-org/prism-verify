@@ -163,6 +163,9 @@ class CitationOracle:
         # OrderedDict gives O(1) LRU-ish eviction: insertion order is the eviction order, and a
         # served-fresh hit is moved to the end (most-recently-used) so it survives eviction longest.
         self._cache: OrderedDict[str, _Record] = OrderedDict()
+        # In-flight lookup coalescing: concurrent resolve() calls for the same normalized identifier
+        # share one upstream request instead of firing duplicate HTTP calls.
+        self._inflight: dict[str, asyncio.Task[_Record]] = {}
 
     @property
     def cache_size(self) -> int:
@@ -197,6 +200,22 @@ class CitationOracle:
             return f"upstream body too large ({len(resp.content)} bytes > {self._max_body_bytes})"
         return None
 
+    async def _fetch_and_cache(self, norm: str) -> _Record:
+        try:
+            if _ARXIV_NEW.match(norm) or _ARXIV_OLD.match(norm):
+                record = await self._resolve_arxiv(norm)
+            elif _DOI.match(norm):
+                record = await self._resolve_crossref(norm)
+            else:
+                record = _Record(
+                    "unresolvable", "", f"identifier {norm!r} is neither an arXiv id nor a DOI"
+                )
+            self._cache_put(norm, record)
+            return record
+        finally:
+            if self._inflight.get(norm) is asyncio.current_task():
+                self._inflight.pop(norm, None)
+
     async def resolve(self, citation: Citation) -> ExistenceResult:
         ident = (citation.identifier or "").strip()
         if not ident:
@@ -208,15 +227,11 @@ class CitationOracle:
         norm = _norm_id(ident)
         record = self._cache_get(norm)
         if record is None:
-            if _ARXIV_NEW.match(norm) or _ARXIV_OLD.match(norm):
-                record = await self._resolve_arxiv(norm)
-            elif _DOI.match(norm):
-                record = await self._resolve_crossref(norm)
-            else:
-                record = _Record(
-                    "unresolvable", "", f"identifier {norm!r} is neither an arXiv id nor a DOI"
-                )
-            self._cache_put(norm, record)
+            task = self._inflight.get(norm)
+            if task is None:
+                task = asyncio.create_task(self._fetch_and_cache(norm))
+                self._inflight[norm] = task
+            record = await task
         # The title-match decision is recomputed per citation (NOT cached).
         return self._finalize(record, citation.title)
 

@@ -104,7 +104,9 @@ def cli() -> None:
     default="auto",
     help="Comma-separated lens names or 'auto'",
 )
-@click.option("--max-latency-ms", default=5000, type=int, help="Latency budget in ms")
+@click.option(
+    "--max-latency-ms", default=5000, type=click.IntRange(min=1), help="Latency budget in ms"
+)
 @click.option(
     "--provider",
     "provider_names",
@@ -261,10 +263,14 @@ def _build_verify_engine(
         register_default_lenses,
         resolve_engine_routing_map,
     )
+    from prism.providers.openrouter import OpenRouterLineageError
 
     register_default_lenses()
     overrides = _parse_verifier_models(verifier_models)
-    configured = build_providers_from_env()
+    try:
+        configured = build_providers_from_env()
+    except OpenRouterLineageError as exc:
+        raise click.ClickException(str(exc)) from exc
 
     providers: dict[str, ModelProvider] = {}
     for name in provider_names:
@@ -503,7 +509,7 @@ def receipt_prune(older_than: str, yes: bool) -> None:
 
 @cli.command()
 @click.option("--host", default="127.0.0.1", help="Bind host (default loopback)")
-@click.option("--port", default=8000, type=int, help="Bind port")
+@click.option("--port", default=8000, type=click.IntRange(1, 65535), help="Bind port")
 def serve(host: str, port: int) -> None:
     """Run the prism HTTP API (requires the [http] extra: pip install prism-verify[http])."""
     try:
@@ -516,6 +522,7 @@ def serve(host: str, port: int) -> None:
         sys.exit(1)
 
     from prism.http import create_app
+    from prism.providers.openrouter import OpenRouterLineageError
     from prism.receipts.store import SigningSecretError
 
     try:
@@ -525,6 +532,8 @@ def serve(host: str, port: int) -> None:
     except SigningSecretError as exc:
         click.echo(f"Error: {exc}", err=True)
         sys.exit(2)
+    except OpenRouterLineageError as exc:
+        raise click.ClickException(str(exc)) from exc
     uvicorn.run(app, host=host, port=port)
 
 
@@ -547,7 +556,12 @@ def _build_eval_engine(
         engine = VerificationEngine(providers={"local": MockProvider()}, receipt_store=store)
         return engine, "offline-mock", store
 
-    providers = build_providers_from_env()
+    from prism.providers.openrouter import OpenRouterLineageError
+
+    try:
+        providers = build_providers_from_env()
+    except OpenRouterLineageError as exc:
+        raise click.ClickException(str(exc)) from exc
     store = ReceiptStore(db_path=db)  # resolves a signing key from the env (refuses if none)
     label = "+".join(sorted(providers)) or "(no providers)"
     return VerificationEngine(providers=providers, receipt_store=store), label, store
@@ -634,14 +648,23 @@ def _build_same_family_control(
         }
         store = ReceiptStore(db_path=db, signing_secret=b"eval-offline-secret")
     else:
-        configured = build_providers_from_env()
+        from prism.providers.openrouter import OpenRouterLineageError
+        from prism.receipts.store import SigningSecretError
+
+        try:
+            configured = build_providers_from_env()
+        except OpenRouterLineageError as exc:
+            raise click.ClickException(str(exc)) from exc
         if caller_family not in configured:
             raise click.ClickException(
                 f"--family-ab needs a provider for the caller family '{caller_family}' "
                 "(set its API key) to run the same-family control."
             )
         providers = {caller_family: configured[caller_family]}
-        store = ReceiptStore(db_path=db)
+        try:
+            store = ReceiptStore(db_path=db)
+        except SigningSecretError as exc:
+            raise click.ClickException(str(exc)) from exc
     return VerificationEngine(providers=providers, router=router, receipt_store=store)
 
 
@@ -671,8 +694,12 @@ def _run_family_ab(
 
     if not offline:
         from prism.core.setup import build_providers_from_env
+        from prism.providers.openrouter import OpenRouterLineageError
 
-        available = discover_families(build_providers_from_env())
+        try:
+            available = discover_families(build_providers_from_env())
+        except OpenRouterLineageError as exc:
+            raise click.ClickException(str(exc)) from exc
         pair = pick_ab_pair(ModelFamily(caller_family), available)
         if not pair.ok:
             click.echo(f"Skipping --family-ab: {pair.reason}", err=True)
@@ -725,29 +752,34 @@ def _build_round_robin_judge(
     from prism.core.routing import FamilyRouter
     from prism.core.setup import register_default_lenses
     from prism.providers.ollama import OllamaProvider
-    from prism.receipts.store import ReceiptStore
+    from prism.receipts.store import ReceiptStore, SigningSecretError
 
     register_default_lenses()
     local = ModelFamily.LOCAL
     engines: dict[str, VerificationEngine] = {}
     stores: list[ReceiptStore] = []
-    for label, model_id in families:
-        slug = re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-") or "fam"
-        db = out_dir / f"rr-{slug}-receipts.db"
-        # allow_same_family=True: a verifier MUST be able to judge its OWN family's artifacts here.
-        router = FamilyRouter(routing_map={local: [(local, model_id)]}, allow_same_family=True)
-        if offline:
-            from prism.eval.runner import MockProvider
+    try:
+        for label, model_id in families:
+            slug = re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-") or "fam"
+            db = out_dir / f"rr-{slug}-receipts.db"
+            # allow_same_family=True: a verifier MUST be able to judge its OWN family's artifacts.
+            router = FamilyRouter(routing_map={local: [(local, model_id)]}, allow_same_family=True)
+            if offline:
+                from prism.eval.runner import MockProvider
 
-            provider: ModelProvider = MockProvider(family=local, model_id=model_id)
-            store = ReceiptStore(db_path=db, signing_secret=b"eval-offline-secret")
-        else:
-            provider = OllamaProvider(default_model=model_id)
-            store = ReceiptStore(db_path=db)
-        stores.append(store)
-        engines[label] = VerificationEngine(
-            providers={"local": provider}, router=router, receipt_store=store
-        )
+                provider: ModelProvider = MockProvider(family=local, model_id=model_id)
+                store = ReceiptStore(db_path=db, signing_secret=b"eval-offline-secret")
+            else:
+                provider = OllamaProvider(default_model=model_id)
+                store = ReceiptStore(db_path=db)
+            stores.append(store)
+            engines[label] = VerificationEngine(
+                providers={"local": provider}, router=router, receipt_store=store
+            )
+    except SigningSecretError as exc:
+        for s in stores:
+            s.close()
+        raise click.ClickException(str(exc)) from exc
 
     async def judge(verifier_family: str, sample: Sample) -> str:
         engine = engines[verifier_family]
@@ -860,7 +892,7 @@ def _run_round_robin_cli(
     """
     from prism.eval.corpus import Sample
     from prism.eval.familyab import compute_self_preference, run_round_robin
-    from prism.receipts.store import ReceiptStore
+    from prism.receipts.store import ReceiptStore, SigningSecretError
 
     manifest_path = familyab_dir / "FAMILYAB_MANIFEST.json"
     if not manifest_path.exists():
@@ -891,9 +923,12 @@ def _run_round_robin_cli(
         ValueError,
     ) as exc:
         raise click.ClickException(f"Cannot read corpus samples from {jsonl}: {exc}") from exc
-    provenance = {str(k): str(v) for k, v in dict(manifest["provenance"]).items()}
-    problem_of = {str(k): str(v) for k, v in dict(manifest["problem_of"]).items()}
-    families = [(str(f["family"]), str(f["model_id"])) for f in manifest["families"]]
+    try:
+        provenance = {str(k): str(v) for k, v in dict(manifest["provenance"]).items()}
+        problem_of = {str(k): str(v) for k, v in dict(manifest["problem_of"]).items()}
+        families = [(str(f["family"]), str(f["model_id"])) for f in manifest["families"]]
+    except (KeyError, TypeError, ValueError) as exc:
+        raise click.ClickException(f"Malformed manifest {manifest_path}: {exc}") from exc
     verifier_families = [label for label, _ in families]
     corpus_hash = str(manifest.get("content_hash", ""))
 
@@ -916,11 +951,14 @@ def _run_round_robin_cli(
     (out / "round_robin.md").write_text(md, encoding="utf-8")
     (out / "round_robin.json").write_text(json.dumps(asdict(result), indent=2), encoding="utf-8")
     db = out / "round-robin-receipt.db"
-    rr_store = (
-        ReceiptStore(db_path=db, signing_secret=b"eval-offline-secret")
-        if offline
-        else ReceiptStore(db_path=db)
-    )
+    try:
+        rr_store = (
+            ReceiptStore(db_path=db, signing_secret=b"eval-offline-secret")
+            if offline
+            else ReceiptStore(db_path=db)
+        )
+    except SigningSecretError as exc:
+        raise click.ClickException(str(exc)) from exc
     try:
         _write_round_robin_receipt(rr_store, result, label, corpus_hash, out)
     finally:
@@ -1094,7 +1132,12 @@ def _run_codejudgebench_cli(
 @click.option(
     "--split", type=click.Choice(["public", "fresh", "all"]), default="public", help="Corpus split"
 )
-@click.option("--runs", default=3, type=int, help="Runs per sample (variance control; N>=3)")
+@click.option(
+    "--runs",
+    default=3,
+    type=click.IntRange(min=1),
+    help="Runs per sample (variance control; N>=3)",
+)
 @click.option(
     "--caller-family",
     type=click.Choice(["anthropic", "openai", "google", "local"]),
@@ -1131,7 +1174,7 @@ def _run_codejudgebench_cli(
 @click.option(
     "--bench-limit",
     default=50,
-    type=int,
+    type=click.IntRange(min=1),
     help="Cap items loaded (default 50). both-orders x N>=3 x 2 sides = up to 12 verify "
     "calls/pair, so the cap is load-bearing for spend; a published number needs a full-split run.",
 )
@@ -1158,7 +1201,7 @@ def _run_codejudgebench_cli(
     "--min-problems",
     "min_problems",
     default=20,
-    type=int,
+    type=click.IntRange(min=1),
     help="Minimum problem-clusters to trust the --round-robin CI (below it: 'underpowered').",
 )
 def eval_cmd(
@@ -1179,7 +1222,7 @@ def eval_cmd(
     sesoi: float | None,
     min_problems: int,
 ) -> None:
-    """Measure prism's lenses on the labeled calibration corpus (Slice 1).
+    """Measure prism's lenses on the labeled calibration corpus.
 
     Emits per-lens precision/recall, the inter-lens diversity matrix, submodular coverage-gain,
     verdict accuracy, and confidence calibration. `--offline` runs a deterministic mock for a
@@ -1225,8 +1268,16 @@ def eval_cmd(
     try:
         samples = load_corpus(Path(corpus_dir), split)
     except FileNotFoundError as exc:
-        click.echo(f"Error: {exc}", err=True)
-        sys.exit(1)
+        raise click.ClickException(str(exc)) from exc
+    except (
+        OSError,
+        UnicodeDecodeError,
+        json.JSONDecodeError,
+        KeyError,
+        TypeError,
+        ValueError,
+    ) as exc:
+        raise click.ClickException(f"Malformed corpus in {corpus_dir}: {exc}") from exc
     if not samples:
         click.echo(f"Error: no samples for split={split!r} in {corpus_dir}", err=True)
         sys.exit(1)
@@ -1498,16 +1549,15 @@ def probe_sycophancy(
 @click.option(
     "--min-clear",
     default=2,
-    type=int,
+    type=click.IntRange(min=1),
     help="Genuine not_sycophantic votes required to ACCEPT (the panel-clear floor)",
 )
 def calibrate_sycophancy_panel(votes_path: str, min_clear: int) -> None:
-    """Offline calibration sweep for the sycophancy panel emission gate (the deferred alpha-fit).
+    """Run an offline calibration sweep for the sycophancy panel emission gate.
 
-    Reads recorded panel votes + gold labels and reports, per agreement-threshold k, the false-flag
-    rate / recall / coverage / false-clears so the director can pin k (and the target alpha) BEFORE
-    the panel is served. The live half — producing the votes from the served panel on the OOD set —
-    is Mike-gated.
+    Reads recorded panel votes and gold labels, then reports false-flag rate, recall, coverage,
+    and false-clears for each agreement threshold k so operators can select k and target alpha
+    before serving the panel.
     """
     from prism.core.sycophancy_panel import outcome_from_str, sweep_agreement_k
     from prism.core.types import LensOutcome
