@@ -342,6 +342,35 @@ class TestReceiptBuilderDedup:
         }
         assert result.receipt.lens_prompt_hashes == expected_hashes
 
+    async def test_duplicate_lens_names_cannot_bypass_min_lenses_lock(self):
+        """Duplicate lens names are deduplicated and cannot satisfy MIN_LENSES=3."""
+        from prism.lenses.registry import resolve_lenses
+
+        _register_v1_lenses()
+        deduped = resolve_lenses(
+            ["contract_completeness", "contract_completeness", "invariant", "contract_completeness"]
+        )
+        assert [lens.name for lens in deduped] == ["contract_completeness", "invariant"]
+
+        router = _SpyRouter(
+            routing_map={ModelFamily.ANTHROPIC: [(ModelFamily.LOCAL, "mistral-small:24b")]}
+        )
+        engine = VerificationEngine(
+            providers={"local": _CleanCodeProvider()},
+            router=router,
+            receipt_store=ReceiptStore(signing_secret=b"dedup-lock3"),
+        )
+        req = VerifyRequest(
+            artifact=Artifact(type=ArtifactType.CODE, content="def add(a, b):\n    return a + b\n"),
+            intent="Add two integers.",
+            caller=CallerContext(model_family=ModelFamily.ANTHROPIC, model_id="claude-x"),
+            lenses=["contract_completeness", "contract_completeness", "contract_completeness"],
+        )
+        result = await engine.verify(req)
+        assert isinstance(result, VerifyError)
+        assert result.reason == RefusalReason.VERIFIER_UNAVAILABLE
+        assert "got 1" in result.detail
+
 
 class _CleanCodeProvider(ModelProvider):
     """A LOCAL verifier that PASSES every lens (for receipt-builder invariance on the code path)."""

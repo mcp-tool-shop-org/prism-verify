@@ -464,12 +464,18 @@ class TestScrubReDoS:
         assert elapsed < 1.0, f"scrub took {elapsed:.2f}s on 100k-char input (ReDoS)"
 
     def test_pathological_email_input_is_fast(self) -> None:
-        # The email pattern is also quadratic on a long local-part run; the input cap must cover it.
-        payload = "a" * 100_000 + "@example.com"
-        t = time.perf_counter()
-        self._scrub(payload)
-        elapsed = time.perf_counter() - t
-        assert elapsed < 1.0, f"scrub took {elapsed:.2f}s on 100k-char email input (ReDoS)"
+        # Both with and without '@' on a full 16 KiB+ run, the bounded email regex must stay O(n).
+        for payload in ("a" * 16_384, "a" * 100_000 + "@example.com"):
+            t = time.perf_counter()
+            self._scrub(payload)
+            elapsed = time.perf_counter() - t
+            assert elapsed < 0.25, f"scrub took {elapsed:.2f}s on pathological email input (ReDoS)"
+
+    def test_valid_emails_still_redacted(self) -> None:
+        out = self._scrub("reach first.last+tag@sub.example.co.uk or admin@example.com")
+        assert "first.last+tag@sub.example.co.uk" not in out
+        assert "admin@example.com" not in out
+        assert out.count("[REDACTED]") == 2
 
     def test_long_input_is_truncated_before_scrub(self) -> None:
         # The harvest sink caps each scrubbed field to a sane size before applying regexes.

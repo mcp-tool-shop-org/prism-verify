@@ -110,7 +110,10 @@ _SECRET_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"AKIA[0-9A-Z]{16}"),                  # AWS access key id
     re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}"),        # GitHub tokens
     re.compile(r"(?i)bearer\s+[A-Za-z0-9._\-]{16,}"),  # bearer tokens
-    re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}"),  # emails
+    # Emails: lookbehind + RFC-bounded quantifiers keep non-matching runs O(n) instead of O(n^2).
+    re.compile(
+        r"(?<![A-Za-z0-9._%+\-])[A-Za-z0-9._%+\-]{1,64}@[A-Za-z0-9.\-]{1,253}\.[A-Za-z]{2,24}"
+    ),
     # Long generic high-entropy hex/base64 secrets (>=40 chars, no spaces). Word-boundary anchored
     # so ordinary prose (spaces every few chars) is not swept up. Last, so specific shapes win.
     re.compile(r"\b[A-Za-z0-9+/_-]{40,}={0,2}\b"),

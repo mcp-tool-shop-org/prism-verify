@@ -57,6 +57,9 @@ from prism.security import CERTIFIED_FROZEN_FAMILIES
 # Minimum lenses required (Lock 3)
 MIN_LENSES = 3
 
+# Bounded concurrency for per-citation oracle + groundedness fan-out.
+CITATION_MAX_CONCURRENCY = 20
+
 
 def aggregate_verdict(lens_results: list[LensResult]) -> tuple[Verdict, float, bool]:
     """Aggregate genuine (non-errored) lens results into a verdict.
@@ -528,23 +531,47 @@ class VerificationEngine:
                 retryable=False,
             )
 
-        results: list[CitationResult] = []
-        lens_results: list[LensResult] = []
-        pins: list[dict[str, str]] = []
-        for i, citation in enumerate(citations):
-            existence = await self._oracle.resolve(citation)
-            pins.append(
-                {
+        sem = asyncio.Semaphore(CITATION_MAX_CONCURRENCY)
+
+        async def _verify_one(
+            index: int, citation: Citation
+        ) -> tuple[dict[str, str], CitationResult, LensResult | None]:
+            async with sem:
+                existence = await self._oracle.resolve(citation)
+                pin = {
                     "id": citation.id or "",
                     "identifier": citation.identifier or "",
                     "query": existence.query,
                     "source_sha256": existence.source_sha256 or "",
                     "existence": existence.outcome.value,
                 }
+                cr, lr = await self._adjudicate_citation(
+                    index, citation, existence, route, provider
+                )
+                return pin, cr, lr
+
+        try:
+            gathered = await asyncio.wait_for(
+                asyncio.gather(
+                    *(_verify_one(i, citation) for i, citation in enumerate(citations))
+                ),
+                timeout=request.budget.max_latency_ms / 1000,
             )
-            cr, lr = await self._adjudicate_citation(
-                i, citation, existence, route, provider
+        except TimeoutError:
+            return VerifyError(
+                reason=RefusalReason.BUDGET_EXCEEDED,
+                detail=(
+                    f"Citation verification exceeded the {request.budget.max_latency_ms}ms "
+                    "latency budget"
+                ),
+                retryable=True,
             )
+
+        results: list[CitationResult] = []
+        lens_results: list[LensResult] = []
+        pins: list[dict[str, str]] = []
+        for pin, cr, lr in gathered:
+            pins.append(pin)
             results.append(cr)
             if lr is not None:
                 lens_results.append(lr)

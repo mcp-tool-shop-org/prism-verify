@@ -98,17 +98,29 @@ def compute_pairwise_rho(
     if len(lens_results) < 2:
         return SubmodularityResult(pairwise_rho={}, collapsed_pairs=[], passed=True)
 
-    # Build finding sets per lens
+    # Build finding sets per lens; reject duplicates so a repeated lens cannot
+    # overwrite an earlier entry and silently bypass submodularity (Lock 4).
     finding_sets: dict[str, set[tuple[str | None, int | None, str]]] = {}
     for result in lens_results:
-        keys = {_finding_key(f) for f in result.findings}
-        finding_sets[result.lens] = keys
+        if result.lens in finding_sets:
+            raise ValueError(f"Duplicate lens name in lens_results: '{result.lens}'")
+        finding_sets[result.lens] = {_finding_key(f) for f in result.findings}
+
+    # Normalize per-pair threshold overrides to canonical sorted "A,B" keys so
+    # callers get deterministic lookup regardless of pair ordering.
+    normalized_thresholds: dict[str, float] = {}
+    if thresholds:
+        for raw_key, value in thresholds.items():
+            parts = [p.strip() for p in raw_key.split(",", 1)]
+            canon_key = ",".join(sorted(parts)) if len(parts) == 2 else raw_key
+            normalized_thresholds[canon_key] = value
 
     pairwise_rho: dict[str, float] = {}
     collapsed_pairs: list[str] = []
 
-    # Compute all pairs
-    lenses = list(finding_sets.keys())
+    # Sort lens names so pairwise_rho keys, iteration order, and signed receipts
+    # are deterministic and invariant to input lens ordering.
+    lenses = sorted(finding_sets.keys())
     for i in range(len(lenses)):
         for j in range(i + 1, len(lenses)):
             pair_key = f"{lenses[i]},{lenses[j]}"
@@ -116,7 +128,7 @@ def compute_pairwise_rho(
             pairwise_rho[pair_key] = rho
 
             # Check threshold
-            threshold = (thresholds or {}).get(pair_key, default_threshold)
+            threshold = normalized_thresholds.get(pair_key, default_threshold)
             if rho > threshold:
                 collapsed_pairs.append(pair_key)
 

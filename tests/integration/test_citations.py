@@ -340,3 +340,92 @@ async def test_invalid_artifact_refused(tmp_path):
     assert isinstance(result, VerifyError)
     assert result.reason.value == "INVALID_ARTIFACT"
     store.close()
+
+
+async def test_citations_execute_concurrently_and_preserve_order(tmp_path):
+    """Multiple citations resolve and adjudicate concurrently while keeping input order."""
+    import asyncio
+
+    from prism.retrieval.oracle import ExistenceResult
+
+    in_flight = 0
+    peak_in_flight = 0
+    barrier_reached = asyncio.Event()
+
+    class _ConcurrentOracle:
+        async def resolve(self, citation):  # type: ignore[no-untyped-def]
+            nonlocal in_flight, peak_in_flight
+            in_flight += 1
+            peak_in_flight = max(peak_in_flight, in_flight)
+            if peak_in_flight >= 3:
+                barrier_reached.set()
+            await asyncio.wait_for(barrier_reached.wait(), timeout=2.0)
+            in_flight -= 1
+            return ExistenceResult(
+                outcome=ExistenceOutcome.RESOLVED,
+                query=f"https://export.arxiv.org/api/query?id_list={citation.identifier}",
+                detail="resolved",
+                source_title=f"Title {citation.id}",
+                source_abstract=f"Abstract supporting {citation.claim}",
+                source_sha256=f"sha-{citation.id}",
+            )
+
+    router = FamilyRouter(
+        routing_map={ModelFamily.ANTHROPIC: [(ModelFamily.LOCAL, "mistral-small:24b")]}
+    )
+    store = ReceiptStore(db_path=tmp_path / "r.db", signing_secret=b"cit-concurrent")
+    engine = VerificationEngine(
+        providers={"local": _GroundProvider("supported")},
+        router=router,
+        receipt_store=store,
+        oracle=_ConcurrentOracle(),  # type: ignore[arg-type]
+    )
+    cits = [
+        {"id": f"c{i}", "claim": f"claim {i}", "identifier": f"2402.0181{i}"}
+        for i in range(4)
+    ]
+    result = await engine.verify(_request(cits))
+    assert isinstance(result, VerifyResponse)
+    assert peak_in_flight >= 3
+    assert [cr.citation_id for cr in result.citation_results] == ["c0", "c1", "c2", "c3"]
+    assert [pin["id"] for pin in result.receipt.retrieval_pins] == ["c0", "c1", "c2", "c3"]
+    assert len(result.lens_results) == 4
+    store.close()
+
+
+async def test_citations_enforce_latency_budget_and_cancel_inflight(tmp_path):
+    """Citation verification returns BUDGET_EXCEEDED and cancels in-flight oracle work."""
+    import asyncio
+
+    from prism.core.types import RefusalReason
+
+    cancelled = asyncio.Event()
+    gate = asyncio.Event()
+
+    class _BlockingOracle:
+        async def resolve(self, citation):  # type: ignore[no-untyped-def]
+            try:
+                await gate.wait()
+            except asyncio.CancelledError:
+                cancelled.set()
+                raise
+
+    router = FamilyRouter(
+        routing_map={ModelFamily.ANTHROPIC: [(ModelFamily.LOCAL, "mistral-small:24b")]}
+    )
+    store = ReceiptStore(db_path=tmp_path / "r.db", signing_secret=b"cit-budget")
+    engine = VerificationEngine(
+        providers={"local": _GroundProvider("supported")},
+        router=router,
+        receipt_store=store,
+        oracle=_BlockingOracle(),  # type: ignore[arg-type]
+    )
+    req = _request([{"id": "c0", "claim": "slow claim", "identifier": "2402.01817"}])
+    req.budget.max_latency_ms = 50
+
+    result = await engine.verify(req)
+    assert isinstance(result, VerifyError)
+    assert result.reason == RefusalReason.BUDGET_EXCEEDED
+    assert result.retryable is True
+    await asyncio.wait_for(cancelled.wait(), timeout=2.0)
+    store.close()

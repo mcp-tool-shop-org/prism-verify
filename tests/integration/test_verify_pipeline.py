@@ -154,15 +154,19 @@ def test_local_route_id_matches_ollama_default():
 
 
 class _SlowProvider(ModelProvider):
-    """A local provider that sleeps longer than a tight latency budget.
+    """A local provider that blocks on an asyncio.Event until cancelled (or explicitly released).
 
-    Records how many calls ENTERED (before the sleep) and how many COMPLETED (after the sleep),
-    so a test can prove the in-flight lens tasks were cancelled at the budget ceiling — TEST-A-007.
+    Deterministic under arbitrary CI runner load: unlike fixed sleeps, the call cannot
+    accidentally complete before the latency budget expires, and explicit cancellation
+    tracking proves every in-flight lens task was cancelled without waiting on timers.
     """
 
     def __init__(self) -> None:
         self.entered = 0
+        self.cancelled = 0
         self.completed = 0
+        self._release = asyncio.Event()
+        self.all_cancelled = asyncio.Event()
 
     @property
     def family(self) -> ModelFamily:
@@ -174,7 +178,13 @@ class _SlowProvider(ModelProvider):
 
     async def complete(self, request: CompletionRequest) -> CompletionResponse:
         self.entered += 1
-        await asyncio.sleep(0.2)
+        try:
+            await self._release.wait()
+        except asyncio.CancelledError:
+            self.cancelled += 1
+            if self.cancelled >= self.entered:
+                self.all_cancelled.set()
+            raise
         # Reached ONLY if the task was not cancelled at the budget ceiling.
         self.completed += 1
         return CompletionResponse(
@@ -204,23 +214,25 @@ async def test_budget_exceeded_when_fanout_outruns_latency_budget(tmp_path):
 
 async def test_budget_exceeded_cancels_inflight_lens_tasks(tmp_path):
     """TEST-A-007: after a BUDGET_EXCEEDED return, the in-flight lens tasks are CANCELLED — the
-    slow provider entered but never completed, proving no leaked task / double-spend continues
-    running (and being billed) past the latency ceiling."""
+    slow provider entered, received CancelledError on every task, and never completed even after
+    the blocking event is released."""
     engine, store = _build_engine(tmp_path)
     slow = _SlowProvider()
     engine._providers["local"] = slow
     request = _request()
-    request.budget.max_latency_ms = 50  # well under the provider's 200ms sleep
+    request.budget.max_latency_ms = 50
 
     result = await engine.verify(request)
     assert isinstance(result, VerifyError)
     assert result.reason == RefusalReason.BUDGET_EXCEEDED
     assert slow.entered > 0  # lenses did start (the fan-out ran)
-    assert slow.completed == 0  # ...but every in-flight call was cancelled at the ceiling
+    await asyncio.wait_for(slow.all_cancelled.wait(), timeout=2.0)
+    assert slow.cancelled == slow.entered
+    assert slow.completed == 0
 
-    # Give any (incorrectly) un-cancelled task a chance to finish past the budget; if cancellation
-    # were broken, completed would tick up here. It must stay 0 — the tasks are truly dead.
-    await asyncio.sleep(0.3)
+    # Release the gate and yield: any un-cancelled task would wake and increment completed.
+    slow._release.set()
+    await asyncio.sleep(0)
     assert slow.completed == 0
     store.close()
 

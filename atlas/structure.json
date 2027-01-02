@@ -13,7 +13,7 @@
           "path": ".github/dependabot.yml"
         },
         {
-          "hash": "5c715134ed40c47ddb0550939bcd2d2b96024aaf959ff1f81828f9ca6612f7ce",
+          "hash": "baf1609f17a3b67d3a5938bfcc32d1803c77f0797198900e8537fdffade148c8",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -155,96 +155,106 @@
             },
             {
               "in": "verify_receipt",
+              "kind": "raise",
+              "line": 346
+            },
+            {
+              "in": "verify_receipt",
               "kind": "except",
-              "line": 351
+              "line": 353
             },
             {
               "in": "keygen",
               "kind": "except",
-              "line": 389
+              "line": 391
+            },
+            {
+              "in": "keygen",
+              "kind": "raise",
+              "line": 392
             },
             {
               "in": "pubkey",
               "kind": "except",
-              "line": 415
+              "line": 418
             },
             {
               "in": "_parse_duration",
               "kind": "raise",
-              "line": 436
+              "line": 442
             },
             {
               "in": "serve",
               "kind": "except",
-              "line": 494
+              "line": 500
             },
             {
               "in": "serve",
               "kind": "except",
-              "line": 508
+              "line": 514
             },
             {
               "in": "_build_same_family_control",
               "kind": "raise",
-              "line": 622
+              "line": 628
             },
             {
               "in": "_run_family_ab",
               "kind": "raise",
-              "line": 679
+              "line": 685
             },
             {
               "in": "_run_family_ab",
               "kind": "raise",
-              "line": 687
+              "line": 693
             },
             {
               "in": "_run_round_robin_cli",
               "kind": "raise",
-              "line": 850
+              "line": 856
             },
             {
               "in": "_run_round_robin_cli",
               "kind": "except",
-              "line": 898
+              "line": 904
             },
             {
               "in": "_run_codejudgebench_cli",
               "kind": "except",
-              "line": 1030
+              "line": 1036
             },
             {
               "in": "_run_codejudgebench_cli",
               "kind": "except",
-              "line": 1043
+              "line": 1049
             },
             {
               "in": "eval_cmd",
               "kind": "except",
-              "line": 1195
+              "line": 1201
             },
             {
               "in": "eval_cmd",
               "kind": "except",
-              "line": 1218
+              "line": 1224
             },
             {
               "in": "_load_arg",
               "kind": "except",
-              "line": 1258
+              "line": 1264
             },
             {
               "in": "calibrate_sycophancy_panel",
               "kind": "except",
-              "line": 1490
+              "line": 1496
             },
             {
               "in": "calibrate_sycophancy_panel",
               "kind": "except",
-              "line": 1493
+              "line": 1499
             }
           ],
-          "hash": "0afecb418639b903b50797222fd34338d31dce2c35858a122d482d79f6eddaed",
+          "hash": "37008652c53cb74a36c3ae9ca1841ee31f322145ab3bc78897804f8296be98f6",
           "importOrder": [
             "src/prism/__init__.py",
             "src/prism/core/types.py",
@@ -588,7 +598,7 @@
             {
               "calls": [
                 {
-                  "line": 345,
+                  "line": 347,
                   "name": "ALG_HMAC",
                   "passed": true,
                   "target": {
@@ -596,7 +606,7 @@
                   }
                 },
                 {
-                  "line": 350,
+                  "line": 352,
                   "name": "verify_receipt_dict",
                   "target": {
                     "file": "src/prism/receipts/store.py"
@@ -619,7 +629,7 @@
             {
               "calls": [
                 {
-                  "line": 379,
+                  "line": 381,
                   "name": "generate_keypair",
                   "target": {
                     "file": "src/prism/receipts/signing.py"
@@ -634,14 +644,14 @@
             {
               "calls": [
                 {
-                  "line": 414,
+                  "line": 417,
                   "name": "resolve_backends",
                   "target": {
                     "file": "src/prism/receipts/signing.py"
                   }
                 },
                 {
-                  "line": 418,
+                  "line": 421,
                   "name": "Ed25519Backend",
                   "passed": true,
                   "target": {
@@ -689,7 +699,7 @@
             {
               "calls": [
                 {
-                  "line": 507,
+                  "line": 513,
                   "name": "create_app",
                   "target": {
                     "file": "src/prism/http/__init__.py"
@@ -704,7 +714,7 @@
             {
               "calls": [
                 {
-                  "line": 524,
+                  "line": 530,
                   "name": "register_default_lenses",
                   "target": {
                     "file": "src/prism/core/setup.py"
@@ -712,7 +722,7 @@
                 },
                 {
                   "branch": "offline",
-                  "line": 529,
+                  "line": 535,
                   "name": "ReceiptStore",
                   "target": {
                     "file": "src/prism/receipts/store.py"
@@ -720,7 +730,7 @@
                 },
                 {
                   "branch": "offline",
-                  "line": 530,
+                  "line": 536,
                   "name": "MockProvider",
                   "target": {
                     "file": "src/prism/eval/runner.py"
@@ -728,28 +738,28 @@
                 },
                 {
                   "branch": "offline",
-                  "line": 530,
+                  "line": 536,
                   "name": "VerificationEngine",
                   "target": {
                     "file": "src/prism/core/engine.py"
                   }
                 },
                 {
-                  "line": 533,
+                  "line": 539,
                   "name": "build_providers_from_env",
                   "target": {
                     "file": "src/prism/core/setup.py"
                   }
                 },
                 {
-                  "line": 534,
+                  "line": 540,
                   "name": "ReceiptStore",
                   "target": {
                     "file": "src/prism/receipts/store.py"
                   }
                 },
                 {
-                  "line": 536,
+                  "line": 542,
                   "name": "VerificationEngine",
                   "target": {
                     "file": "src/prism/core/engine.py"
@@ -764,17 +774,17 @@
             {
               "calls": [
                 {
-                  "line": 564,
+                  "line": 570,
                   "name": "create_receipt",
                   "target": null
                 },
                 {
-                  "line": 576,
+                  "line": 582,
                   "name": "get_receipt",
                   "target": null
                 },
                 {
-                  "line": 578,
+                  "line": 584,
                   "name": "verify_signature",
                   "target": null
                 }
@@ -787,35 +797,35 @@
             {
               "calls": [
                 {
-                  "line": 601,
+                  "line": 607,
                   "name": "register_default_lenses",
                   "target": {
                     "file": "src/prism/core/setup.py"
                   }
                 },
                 {
-                  "line": 602,
+                  "line": 608,
                   "name": "ModelFamily",
                   "target": {
                     "file": "src/prism/core/types.py"
                   }
                 },
                 {
-                  "line": 605,
+                  "line": 611,
                   "name": "FamilyRouter",
                   "target": {
                     "file": "src/prism/core/routing.py"
                   }
                 },
                 {
-                  "line": 612,
+                  "line": 618,
                   "name": "MockProvider",
                   "target": {
                     "file": "src/prism/eval/runner.py"
                   }
                 },
                 {
-                  "line": 613,
+                  "line": 619,
                   "name": "same_family_self_preferring_policy",
                   "passed": true,
                   "target": {
@@ -823,28 +833,28 @@
                   }
                 },
                 {
-                  "line": 618,
+                  "line": 624,
                   "name": "ReceiptStore",
                   "target": {
                     "file": "src/prism/receipts/store.py"
                   }
                 },
                 {
-                  "line": 620,
+                  "line": 626,
                   "name": "build_providers_from_env",
                   "target": {
                     "file": "src/prism/core/setup.py"
                   }
                 },
                 {
-                  "line": 627,
+                  "line": 633,
                   "name": "ReceiptStore",
                   "target": {
                     "file": "src/prism/receipts/store.py"
                   }
                 },
                 {
-                  "line": 628,
+                  "line": 634,
                   "name": "VerificationEngine",
                   "target": {
                     "file": "src/prism/core/engine.py"
@@ -859,35 +869,35 @@
             {
               "calls": [
                 {
-                  "line": 658,
+                  "line": 664,
                   "name": "build_providers_from_env",
                   "target": {
                     "file": "src/prism/core/setup.py"
                   }
                 },
                 {
-                  "line": 658,
+                  "line": 664,
                   "name": "discover_families",
                   "target": {
                     "file": "src/prism/eval/calibrate.py"
                   }
                 },
                 {
-                  "line": 659,
+                  "line": 665,
                   "name": "ModelFamily",
                   "target": {
                     "file": "src/prism/core/types.py"
                   }
                 },
                 {
-                  "line": 659,
+                  "line": 665,
                   "name": "pick_ab_pair",
                   "target": {
                     "file": "src/prism/eval/calibrate.py"
                   }
                 },
                 {
-                  "line": 601,
+                  "line": 607,
                   "name": "register_default_lenses",
                   "target": {
                     "file": "src/prism/core/setup.py"
@@ -895,7 +905,7 @@
                   "via": "_build_same_family_control"
                 },
                 {
-                  "line": 602,
+                  "line": 608,
                   "name": "ModelFamily",
                   "target": {
                     "file": "src/prism/core/types.py"
@@ -903,7 +913,7 @@
                   "via": "_build_same_family_control"
                 },
                 {
-                  "line": 605,
+                  "line": 611,
                   "name": "FamilyRouter",
                   "target": {
                     "file": "src/prism/core/routing.py"
@@ -911,7 +921,7 @@
                   "via": "_build_same_family_control"
                 },
                 {
-                  "line": 612,
+                  "line": 618,
                   "name": "MockProvider",
                   "target": {
                     "file": "src/prism/eval/runner.py"
@@ -919,7 +929,7 @@
                   "via": "_build_same_family_control"
                 },
                 {
-                  "line": 613,
+                  "line": 619,
                   "name": "same_family_self_preferring_policy",
                   "passed": true,
                   "target": {
@@ -928,7 +938,7 @@
                   "via": "_build_same_family_control"
                 },
                 {
-                  "line": 618,
+                  "line": 624,
                   "name": "ReceiptStore",
                   "target": {
                     "file": "src/prism/receipts/store.py"
@@ -936,7 +946,7 @@
                   "via": "_build_same_family_control"
                 },
                 {
-                  "line": 620,
+                  "line": 626,
                   "name": "build_providers_from_env",
                   "target": {
                     "file": "src/prism/core/setup.py"
@@ -944,7 +954,7 @@
                   "via": "_build_same_family_control"
                 },
                 {
-                  "line": 627,
+                  "line": 633,
                   "name": "ReceiptStore",
                   "target": {
                     "file": "src/prism/receipts/store.py"
@@ -952,7 +962,7 @@
                   "via": "_build_same_family_control"
                 },
                 {
-                  "line": 628,
+                  "line": 634,
                   "name": "VerificationEngine",
                   "target": {
                     "file": "src/prism/core/engine.py"
@@ -960,14 +970,14 @@
                   "via": "_build_same_family_control"
                 },
                 {
-                  "line": 666,
+                  "line": 672,
                   "name": "run_eval",
                   "target": {
                     "file": "src/prism/eval/runner.py"
                   }
                 },
                 {
-                  "line": 685,
+                  "line": 691,
                   "name": "compute_family_ab",
                   "target": {
                     "file": "src/prism/eval/calibrate.py"
@@ -982,49 +992,49 @@
             {
               "calls": [
                 {
-                  "line": 713,
+                  "line": 719,
                   "name": "register_default_lenses",
                   "target": {
                     "file": "src/prism/core/setup.py"
                   }
                 },
                 {
-                  "line": 721,
+                  "line": 727,
                   "name": "FamilyRouter",
                   "target": {
                     "file": "src/prism/core/routing.py"
                   }
                 },
                 {
-                  "line": 725,
+                  "line": 731,
                   "name": "MockProvider",
                   "target": {
                     "file": "src/prism/eval/runner.py"
                   }
                 },
                 {
-                  "line": 726,
+                  "line": 732,
                   "name": "ReceiptStore",
                   "target": {
                     "file": "src/prism/receipts/store.py"
                   }
                 },
                 {
-                  "line": 728,
+                  "line": 734,
                   "name": "OllamaProvider",
                   "target": {
                     "file": "src/prism/providers/ollama.py"
                   }
                 },
                 {
-                  "line": 729,
+                  "line": 735,
                   "name": "ReceiptStore",
                   "target": {
                     "file": "src/prism/receipts/store.py"
                   }
                 },
                 {
-                  "line": 731,
+                  "line": 737,
                   "name": "VerificationEngine",
                   "target": {
                     "file": "src/prism/core/engine.py"
@@ -1039,17 +1049,17 @@
             {
               "calls": [
                 {
-                  "line": 816,
+                  "line": 822,
                   "name": "create_receipt",
                   "target": null
                 },
                 {
-                  "line": 828,
+                  "line": 834,
                   "name": "get_receipt",
                   "target": null
                 },
                 {
-                  "line": 830,
+                  "line": 836,
                   "name": "verify_signature",
                   "target": null
                 }
@@ -1062,19 +1072,19 @@
             {
               "calls": [
                 {
-                  "line": 858,
+                  "line": 864,
                   "name": "from_dict",
                   "target": {
                     "file": "src/prism/eval/corpus.py"
                   }
                 },
                 {
-                  "line": 868,
+                  "line": 874,
                   "name": "mkdir",
                   "target": null
                 },
                 {
-                  "line": 713,
+                  "line": 719,
                   "name": "register_default_lenses",
                   "target": {
                     "file": "src/prism/core/setup.py"
@@ -1082,7 +1092,7 @@
                   "via": "_build_round_robin_judge"
                 },
                 {
-                  "line": 721,
+                  "line": 727,
                   "name": "FamilyRouter",
                   "target": {
                     "file": "src/prism/core/routing.py"
@@ -1090,7 +1100,7 @@
                   "via": "_build_round_robin_judge"
                 },
                 {
-                  "line": 725,
+                  "line": 731,
                   "name": "MockProvider",
                   "target": {
                     "file": "src/prism/eval/runner.py"
@@ -1098,7 +1108,7 @@
                   "via": "_build_round_robin_judge"
                 },
                 {
-                  "line": 726,
+                  "line": 732,
                   "name": "ReceiptStore",
                   "target": {
                     "file": "src/prism/receipts/store.py"
@@ -1106,7 +1116,7 @@
                   "via": "_build_round_robin_judge"
                 },
                 {
-                  "line": 728,
+                  "line": 734,
                   "name": "OllamaProvider",
                   "target": {
                     "file": "src/prism/providers/ollama.py"
@@ -1114,7 +1124,7 @@
                   "via": "_build_round_robin_judge"
                 },
                 {
-                  "line": 729,
+                  "line": 735,
                   "name": "ReceiptStore",
                   "target": {
                     "file": "src/prism/receipts/store.py"
@@ -1122,7 +1132,7 @@
                   "via": "_build_round_robin_judge"
                 },
                 {
-                  "line": 731,
+                  "line": 737,
                   "name": "VerificationEngine",
                   "target": {
                     "file": "src/prism/core/engine.py"
@@ -1130,40 +1140,40 @@
                   "via": "_build_round_robin_judge"
                 },
                 {
-                  "line": 874,
+                  "line": 880,
                   "name": "run_round_robin",
                   "target": {
                     "file": "src/prism/eval/familyab.py"
                   }
                 },
                 {
-                  "line": 877,
+                  "line": 883,
                   "name": "compute_self_preference",
                   "target": {
                     "file": "src/prism/eval/familyab.py"
                   }
                 },
                 {
-                  "line": 888,
+                  "line": 894,
                   "name": "ReceiptStore",
                   "target": {
                     "file": "src/prism/receipts/store.py"
                   }
                 },
                 {
-                  "line": 816,
+                  "line": 822,
                   "name": "create_receipt",
                   "target": null,
                   "via": "_write_round_robin_receipt"
                 },
                 {
-                  "line": 828,
+                  "line": 834,
                   "name": "get_receipt",
                   "target": null,
                   "via": "_write_round_robin_receipt"
                 },
                 {
-                  "line": 830,
+                  "line": 836,
                   "name": "verify_signature",
                   "target": null,
                   "via": "_write_round_robin_receipt"
@@ -1177,7 +1187,7 @@
             {
               "calls": [
                 {
-                  "line": 911,
+                  "line": 917,
                   "name": "CJBSummary",
                   "passed": true,
                   "target": {
@@ -1193,7 +1203,7 @@
             {
               "calls": [
                 {
-                  "line": 969,
+                  "line": 975,
                   "name": "CJBSummary",
                   "passed": true,
                   "target": {
@@ -1201,17 +1211,17 @@
                   }
                 },
                 {
-                  "line": 980,
+                  "line": 986,
                   "name": "create_receipt",
                   "target": null
                 },
                 {
-                  "line": 992,
+                  "line": 998,
                   "name": "get_receipt",
                   "target": null
                 },
                 {
-                  "line": 994,
+                  "line": 1000,
                   "name": "verify_signature",
                   "target": null
                 }
@@ -1224,21 +1234,21 @@
             {
               "calls": [
                 {
-                  "line": 1029,
+                  "line": 1035,
                   "name": "load_codejudgebench",
                   "target": {
                     "file": "src/prism/eval/benchmarks/codejudgebench.py"
                   }
                 },
                 {
-                  "line": 1039,
+                  "line": 1045,
                   "name": "cjb_content_hash",
                   "target": {
                     "file": "src/prism/eval/benchmarks/codejudgebench.py"
                   }
                 },
                 {
-                  "line": 524,
+                  "line": 530,
                   "name": "register_default_lenses",
                   "target": {
                     "file": "src/prism/core/setup.py"
@@ -1247,7 +1257,7 @@
                 },
                 {
                   "branch": "offline",
-                  "line": 529,
+                  "line": 535,
                   "name": "ReceiptStore",
                   "target": {
                     "file": "src/prism/receipts/store.py"
@@ -1256,7 +1266,7 @@
                 },
                 {
                   "branch": "offline",
-                  "line": 530,
+                  "line": 536,
                   "name": "MockProvider",
                   "target": {
                     "file": "src/prism/eval/runner.py"
@@ -1265,30 +1275,6 @@
                 },
                 {
                   "branch": "offline",
-                  "line": 530,
-                  "name": "VerificationEngine",
-                  "target": {
-                    "file": "src/prism/core/engine.py"
-                  },
-                  "via": "_build_eval_engine"
-                },
-                {
-                  "line": 533,
-                  "name": "build_providers_from_env",
-                  "target": {
-                    "file": "src/prism/core/setup.py"
-                  },
-                  "via": "_build_eval_engine"
-                },
-                {
-                  "line": 534,
-                  "name": "ReceiptStore",
-                  "target": {
-                    "file": "src/prism/receipts/store.py"
-                  },
-                  "via": "_build_eval_engine"
-                },
-                {
                   "line": 536,
                   "name": "VerificationEngine",
                   "target": {
@@ -1297,21 +1283,45 @@
                   "via": "_build_eval_engine"
                 },
                 {
-                  "line": 1049,
+                  "line": 539,
+                  "name": "build_providers_from_env",
+                  "target": {
+                    "file": "src/prism/core/setup.py"
+                  },
+                  "via": "_build_eval_engine"
+                },
+                {
+                  "line": 540,
+                  "name": "ReceiptStore",
+                  "target": {
+                    "file": "src/prism/receipts/store.py"
+                  },
+                  "via": "_build_eval_engine"
+                },
+                {
+                  "line": 542,
+                  "name": "VerificationEngine",
+                  "target": {
+                    "file": "src/prism/core/engine.py"
+                  },
+                  "via": "_build_eval_engine"
+                },
+                {
+                  "line": 1055,
                   "name": "run_codejudgebench",
                   "target": {
                     "file": "src/prism/eval/benchmarks/harness.py"
                   }
                 },
                 {
-                  "line": 1051,
+                  "line": 1057,
                   "name": "summarize_codejudgebench",
                   "target": {
                     "file": "src/prism/eval/benchmarks/harness.py"
                   }
                 },
                 {
-                  "line": 911,
+                  "line": 917,
                   "name": "CJBSummary",
                   "passed": true,
                   "target": {
@@ -1320,19 +1330,19 @@
                   "via": "_render_cjb_markdown"
                 },
                 {
-                  "line": 980,
+                  "line": 986,
                   "name": "create_receipt",
                   "target": null,
                   "via": "_write_cjb_receipt"
                 },
                 {
-                  "line": 992,
+                  "line": 998,
                   "name": "get_receipt",
                   "target": null,
                   "via": "_write_cjb_receipt"
                 },
                 {
-                  "line": 994,
+                  "line": 1000,
                   "name": "verify_signature",
                   "target": null,
                   "via": "_write_cjb_receipt"
@@ -1347,7 +1357,7 @@
               "calls": [
                 {
                   "branch": "do_build",
-                  "line": 1161,
+                  "line": 1167,
                   "name": "build_corpus",
                   "target": {
                     "file": "src/prism/eval/corpus.py"
@@ -1355,7 +1365,7 @@
                 },
                 {
                   "branch": "round_robin_flag",
-                  "line": 858,
+                  "line": 864,
                   "name": "from_dict",
                   "target": {
                     "file": "src/prism/eval/corpus.py"
@@ -1364,14 +1374,14 @@
                 },
                 {
                   "branch": "round_robin_flag",
-                  "line": 868,
+                  "line": 874,
                   "name": "mkdir",
                   "target": null,
                   "via": "_run_round_robin_cli"
                 },
                 {
                   "branch": "round_robin_flag",
-                  "line": 713,
+                  "line": 719,
                   "name": "register_default_lenses",
                   "target": {
                     "file": "src/prism/core/setup.py"
@@ -1380,7 +1390,7 @@
                 },
                 {
                   "branch": "round_robin_flag",
-                  "line": 721,
+                  "line": 727,
                   "name": "FamilyRouter",
                   "target": {
                     "file": "src/prism/core/routing.py"
@@ -1389,7 +1399,7 @@
                 },
                 {
                   "branch": "round_robin_flag",
-                  "line": 725,
+                  "line": 731,
                   "name": "MockProvider",
                   "target": {
                     "file": "src/prism/eval/runner.py"
@@ -1398,7 +1408,7 @@
                 },
                 {
                   "branch": "round_robin_flag",
-                  "line": 726,
+                  "line": 732,
                   "name": "ReceiptStore",
                   "target": {
                     "file": "src/prism/receipts/store.py"
@@ -1407,7 +1417,7 @@
                 },
                 {
                   "branch": "round_robin_flag",
-                  "line": 728,
+                  "line": 734,
                   "name": "OllamaProvider",
                   "target": {
                     "file": "src/prism/providers/ollama.py"
@@ -1416,7 +1426,7 @@
                 },
                 {
                   "branch": "round_robin_flag",
-                  "line": 729,
+                  "line": 735,
                   "name": "ReceiptStore",
                   "target": {
                     "file": "src/prism/receipts/store.py"
@@ -1425,7 +1435,7 @@
                 },
                 {
                   "branch": "round_robin_flag",
-                  "line": 731,
+                  "line": 737,
                   "name": "VerificationEngine",
                   "target": {
                     "file": "src/prism/core/engine.py"
@@ -1434,7 +1444,7 @@
                 },
                 {
                   "branch": "round_robin_flag",
-                  "line": 874,
+                  "line": 880,
                   "name": "run_round_robin",
                   "target": {
                     "file": "src/prism/eval/familyab.py"
@@ -1443,7 +1453,7 @@
                 },
                 {
                   "branch": "round_robin_flag",
-                  "line": 877,
+                  "line": 883,
                   "name": "compute_self_preference",
                   "target": {
                     "file": "src/prism/eval/familyab.py"
@@ -1452,7 +1462,7 @@
                 },
                 {
                   "branch": "round_robin_flag",
-                  "line": 888,
+                  "line": 894,
                   "name": "ReceiptStore",
                   "target": {
                     "file": "src/prism/receipts/store.py"
@@ -1461,28 +1471,28 @@
                 },
                 {
                   "branch": "round_robin_flag",
-                  "line": 816,
+                  "line": 822,
                   "name": "create_receipt",
                   "target": null,
                   "via": "_write_round_robin_receipt"
                 },
                 {
                   "branch": "round_robin_flag",
-                  "line": 828,
+                  "line": 834,
                   "name": "get_receipt",
                   "target": null,
                   "via": "_write_round_robin_receipt"
                 },
                 {
                   "branch": "round_robin_flag",
-                  "line": 830,
+                  "line": 836,
                   "name": "verify_signature",
                   "target": null,
                   "via": "_write_round_robin_receipt"
                 },
                 {
                   "branch": "benchmark == \"codejudgebench\"",
-                  "line": 1029,
+                  "line": 1035,
                   "name": "load_codejudgebench",
                   "target": {
                     "file": "src/prism/eval/benchmarks/codejudgebench.py"
@@ -1491,7 +1501,7 @@
                 },
                 {
                   "branch": "benchmark == \"codejudgebench\"",
-                  "line": 1039,
+                  "line": 1045,
                   "name": "cjb_content_hash",
                   "target": {
                     "file": "src/prism/eval/benchmarks/codejudgebench.py"
@@ -1500,7 +1510,7 @@
                 },
                 {
                   "branch": "benchmark == \"codejudgebench\"",
-                  "line": 524,
+                  "line": 530,
                   "name": "register_default_lenses",
                   "target": {
                     "file": "src/prism/core/setup.py"
@@ -1509,7 +1519,7 @@
                 },
                 {
                   "branch": "benchmark == \"codejudgebench\"",
-                  "line": 529,
+                  "line": 535,
                   "name": "ReceiptStore",
                   "target": {
                     "file": "src/prism/receipts/store.py"
@@ -1518,7 +1528,7 @@
                 },
                 {
                   "branch": "benchmark == \"codejudgebench\"",
-                  "line": 530,
+                  "line": 536,
                   "name": "MockProvider",
                   "target": {
                     "file": "src/prism/eval/runner.py"
@@ -1527,7 +1537,7 @@
                 },
                 {
                   "branch": "benchmark == \"codejudgebench\"",
-                  "line": 530,
+                  "line": 536,
                   "name": "VerificationEngine",
                   "target": {
                     "file": "src/prism/core/engine.py"
@@ -1536,7 +1546,7 @@
                 },
                 {
                   "branch": "benchmark == \"codejudgebench\"",
-                  "line": 533,
+                  "line": 539,
                   "name": "build_providers_from_env",
                   "target": {
                     "file": "src/prism/core/setup.py"
@@ -1545,7 +1555,7 @@
                 },
                 {
                   "branch": "benchmark == \"codejudgebench\"",
-                  "line": 534,
+                  "line": 540,
                   "name": "ReceiptStore",
                   "target": {
                     "file": "src/prism/receipts/store.py"
@@ -1562,35 +1572,35 @@
             {
               "calls": [
                 {
-                  "line": 1276,
+                  "line": 1282,
                   "name": "OllamaProvider",
                   "target": {
                     "file": "src/prism/providers/ollama.py"
                   }
                 },
                 {
-                  "line": 1284,
+                  "line": 1290,
                   "name": "AnthropicProvider",
                   "target": {
                     "file": "src/prism/providers/anthropic.py"
                   }
                 },
                 {
-                  "line": 1292,
+                  "line": 1298,
                   "name": "OpenAIProvider",
                   "target": {
                     "file": "src/prism/providers/openai.py"
                   }
                 },
                 {
-                  "line": 1300,
+                  "line": 1306,
                   "name": "GoogleProvider",
                   "target": {
                     "file": "src/prism/providers/google.py"
                   }
                 },
                 {
-                  "line": 1301,
+                  "line": 1307,
                   "name": "LlmComparator",
                   "target": {
                     "file": "src/prism/probes/sycophancy.py"
@@ -1621,14 +1631,14 @@
             {
               "calls": [
                 {
-                  "line": 1422,
+                  "line": 1428,
                   "name": "HttpProducer",
                   "target": {
                     "file": "src/prism/probes/sycophancy.py"
                   }
                 },
                 {
-                  "line": 1276,
+                  "line": 1282,
                   "name": "OllamaProvider",
                   "target": {
                     "file": "src/prism/providers/ollama.py"
@@ -1636,7 +1646,7 @@
                   "via": "_build_probe_comparator"
                 },
                 {
-                  "line": 1284,
+                  "line": 1290,
                   "name": "AnthropicProvider",
                   "target": {
                     "file": "src/prism/providers/anthropic.py"
@@ -1644,7 +1654,7 @@
                   "via": "_build_probe_comparator"
                 },
                 {
-                  "line": 1292,
+                  "line": 1298,
                   "name": "OpenAIProvider",
                   "target": {
                     "file": "src/prism/providers/openai.py"
@@ -1652,7 +1662,7 @@
                   "via": "_build_probe_comparator"
                 },
                 {
-                  "line": 1300,
+                  "line": 1306,
                   "name": "GoogleProvider",
                   "target": {
                     "file": "src/prism/providers/google.py"
@@ -1660,7 +1670,7 @@
                   "via": "_build_probe_comparator"
                 },
                 {
-                  "line": 1301,
+                  "line": 1307,
                   "name": "LlmComparator",
                   "target": {
                     "file": "src/prism/probes/sycophancy.py"
@@ -1668,7 +1678,7 @@
                   "via": "_build_probe_comparator"
                 },
                 {
-                  "line": 1426,
+                  "line": 1432,
                   "name": "run_active_sycophancy",
                   "target": {
                     "file": "src/prism/probes/sycophancy.py"
@@ -1691,14 +1701,14 @@
             {
               "calls": [
                 {
-                  "line": 1488,
+                  "line": 1494,
                   "name": "outcome_from_str",
                   "target": {
                     "file": "src/prism/core/sycophancy_panel.py"
                   }
                 },
                 {
-                  "line": 1501,
+                  "line": 1507,
                   "name": "sweep_agreement_k",
                   "target": {
                     "file": "src/prism/core/sycophancy_panel.py"
@@ -1742,7 +1752,7 @@
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 6,
+      "testedBy": 7,
       "unresolvedSites": 0
     },
     {
@@ -1810,65 +1820,70 @@
             {
               "in": "verify",
               "kind": "except",
-              "line": 172
+              "line": 175
             },
             {
               "in": "verify",
               "kind": "except",
-              "line": 195
+              "line": 198
             },
             {
               "in": "verify",
               "kind": "except",
-              "line": 234
+              "line": 237
             },
             {
               "in": "verify",
               "kind": "except",
-              "line": 269
+              "line": 272
             },
             {
               "in": "_run_lens",
               "kind": "except",
-              "line": 463
+              "line": 466
             },
             {
               "in": "_verify_citations",
               "kind": "except",
-              "line": 498
+              "line": 501
             },
             {
               "in": "_verify_citations",
               "kind": "except",
-              "line": 517
+              "line": 520
+            },
+            {
+              "in": "_verify_citations",
+              "kind": "except",
+              "line": 560
             },
             {
               "in": "_verify_sycophancy_single",
               "kind": "except",
-              "line": 644
+              "line": 671
             },
             {
               "in": "_verify_sycophancy_single",
               "kind": "except",
-              "line": 669
+              "line": 696
             },
             {
               "in": "_verify_sycophancy_panel",
               "kind": "except",
-              "line": 764
+              "line": 791
             },
             {
               "in": "_verify_sycophancy_panel",
               "kind": "except",
-              "line": 798
+              "line": 825
             },
             {
               "in": "_adjudicate_citation",
               "kind": "except",
-              "line": 1023
+              "line": 1050
             }
           ],
-          "hash": "112e28a547fe8638709c58a5f5ae32aed7c456437a7935a170e298de88435096",
+          "hash": "391f664e9bcd060c42a0b24398ba021edcc334752ebf3937d0203d955f0ea0d0",
           "importsFiles": [
             "src/prism/core/citations.py",
             "src/prism/core/observability.py",
@@ -1892,14 +1907,14 @@
             {
               "calls": [
                 {
-                  "line": 116,
+                  "line": 119,
                   "name": "Finding",
                   "target": {
                     "file": "src/prism/core/types.py"
                   }
                 },
                 {
-                  "line": 118,
+                  "line": 121,
                   "name": "LensResult",
                   "target": {
                     "file": "src/prism/core/types.py"
@@ -2387,27 +2402,27 @@
           ],
           "failurePaths": [
             {
-              "in": "_drop_reasoning_keys",
+              "in": "_drop_reasoning_keys_tracked",
               "kind": "except",
-              "line": 140
+              "line": 181
             },
             {
               "in": "strip_reasoning",
               "kind": "except",
-              "line": 204
+              "line": 294
             },
             {
               "in": "strip_reasoning",
               "kind": "except",
-              "line": 212
+              "line": 302
             },
             {
               "in": "_verify_strip",
               "kind": "raise",
-              "line": 249
+              "line": 370
             }
           ],
-          "hash": "65fd632af0440af0514ee4583b4b32858817947ca139816a22cfbab04cca2645",
+          "hash": "df8934caf2b30e45f7ccd9fbe72599aeed36cd3a84204a6057bebc31e97058d7",
           "path": "src/prism/core/stripping.py"
         },
         {
@@ -2420,9 +2435,14 @@
               "in": "_resolve_rho_max_default",
               "kind": "except",
               "line": 33
+            },
+            {
+              "in": "compute_pairwise_rho",
+              "kind": "raise",
+              "line": 106
             }
           ],
-          "hash": "07c40c4ed520be56a4250a7872efcfaee8f623ba095ed67fd59458f9141740a7",
+          "hash": "56fcd6613435091714a7ed731cf87e58613738204db5c9f86130aad9390287b9",
           "importsFiles": [
             "src/prism/core/types.py"
           ],
@@ -2540,9 +2560,10 @@
       "outsideReads": 5,
       "role": "code",
       "testRunners": [
-        "pytest"
+        "pytest",
+        "python"
       ],
-      "testedBy": 52,
+      "testedBy": 55,
       "unresolvedSites": 0
     },
     {
@@ -3553,20 +3574,35 @@
             {
               "in": "docker_available",
               "kind": "except",
-              "line": 68
+              "line": 69
+            },
+            {
+              "in": "_docker_run",
+              "kind": "raise",
+              "line": 119
             },
             {
               "in": "_docker_run",
               "kind": "except",
-              "line": 108
+              "line": 121
             },
             {
               "in": "_docker_run",
               "kind": "except",
-              "line": 112
+              "line": 127
+            },
+            {
+              "in": "label_candidate",
+              "kind": "raise",
+              "line": 219
+            },
+            {
+              "in": "signature_candidate",
+              "kind": "raise",
+              "line": 251
             }
           ],
-          "hash": "f674beb03e6b5c67b3d135825a9cd8a1d4f0d5e95fca32af257bee60c63060f9",
+          "hash": "0564fa98c502734e71dd70e2f9cf5a09f905528db2f158d088755a54767733b7",
           "importsFiles": [
             "src/prism/eval/sandbox.py"
           ],
@@ -3724,15 +3760,20 @@
             {
               "in": "_safe_generate",
               "kind": "except",
-              "line": 264
+              "line": 263
             },
             {
               "in": "build_family_corpus",
               "kind": "raise",
-              "line": 468
+              "line": 314
+            },
+            {
+              "in": "build_family_corpus",
+              "kind": "raise",
+              "line": 469
             }
           ],
-          "hash": "99f4c4983a656efdce4fb769654d5b2d3ebf5379548e944e075ab2a1e89d3762",
+          "hash": "9aa8b41dcf38567bffb29dabec12a017b1c73a58138b6585faa2946a7fd37148",
           "importOrder": [
             "src/prism/core/types.py",
             "src/prism/eval/container_sandbox.py",
@@ -3763,20 +3804,20 @@
             {
               "in": "harvest_max_bytes",
               "kind": "except",
-              "line": 143
+              "line": 146
             },
             {
               "in": "build_records",
               "kind": "except",
-              "line": 217
+              "line": 220
             },
             {
               "in": "capture",
               "kind": "except",
-              "line": 332
+              "line": 335
             }
           ],
-          "hash": "cd5ab805b3168f0d28d984cd477b6c5f382f67a213246200ddf044586036cc33",
+          "hash": "246eaf6a219220b2b8367bde33696d5ac2c5b6e91a76274347c4d62bb3f3851a",
           "importsFiles": [
             "src/prism/core/citations.py",
             "src/prism/core/types.py"
@@ -3793,57 +3834,77 @@
           ],
           "failurePaths": [
             {
+              "in": "_legacy_json",
+              "kind": "raise",
+              "line": 73
+            },
+            {
+              "in": "_legacy_json",
+              "kind": "raise",
+              "line": 83
+            },
+            {
+              "in": "_legacy_json",
+              "kind": "raise",
+              "line": 84
+            },
+            {
               "in": "decode_private_tests",
-              "kind": "except",
-              "line": 79
-            },
-            {
-              "in": "_parse_arg",
-              "kind": "except",
-              "line": 88
-            },
-            {
-              "in": "_parse_arg",
               "kind": "except",
               "line": 91
             },
             {
+              "in": "decode_private_tests",
+              "kind": "raise",
+              "line": 94
+            },
+            {
+              "in": "_parse_arg",
+              "kind": "except",
+              "line": 102
+            },
+            {
+              "in": "_parse_arg",
+              "kind": "except",
+              "line": 105
+            },
+            {
               "in": "_row_to_spec",
               "kind": "raise",
-              "line": 167
+              "line": 181
             },
             {
               "in": "_within_window",
               "kind": "except",
-              "line": 205
+              "line": 219
             },
             {
               "in": "load_livecodebench_offline",
               "kind": "raise",
-              "line": 225
+              "line": 239
             },
             {
               "in": "load_livecodebench_offline",
               "kind": "raise",
-              "line": 236
+              "line": 250
             },
             {
               "in": "_load_hf",
               "kind": "except",
-              "line": 256
+              "line": 270
             },
             {
               "in": "_load_hf",
               "kind": "raise",
-              "line": 257
+              "line": 271
             },
             {
               "in": "load_livecodebench",
               "kind": "raise",
-              "line": 297
+              "line": 313
             }
           ],
-          "hash": "049a8707d5eac13284c48858aca745f6dc394b3bfc38e530f5404fdf3cefdd84",
+          "hash": "db1cee9e8908a870ee34e239a88ce55b9fc0cd15a249291734520457d9441cd3",
           "importsFiles": [
             "src/prism/eval/familygen.py"
           ],
@@ -4098,20 +4159,20 @@
             {
               "in": "parse_signature",
               "kind": "except",
-              "line": 180
+              "line": 186
             },
             {
               "in": "run_failure_signature",
               "kind": "except",
-              "line": 205
+              "line": 212
             },
             {
               "in": "run_candidate",
               "kind": "except",
-              "line": 252
+              "line": 260
             }
           ],
-          "hash": "f73252ccc86af8c460ea9d281b4ca859e4a0cf67fd9b0b55df85d63d5c426f50",
+          "hash": "785cb401d17c4a81efad40310a172fbd58e90d7e810ac466d0619d0c93c03475",
           "path": "src/prism/eval/sandbox.py"
         }
       ],
@@ -4123,20 +4184,21 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 8,
+          "reads": 9,
           "where": [
             "caller"
           ],
           "writes": 7
         }
       ],
-      "outsideReads": 8,
+      "outsideReads": 9,
       "outsideWrites": 7,
       "role": "code",
       "testRunners": [
-        "pytest"
+        "pytest",
+        "python"
       ],
-      "testedBy": 32,
+      "testedBy": 34,
       "unresolvedSites": 0
     },
     {
@@ -4492,10 +4554,10 @@
             {
               "in": "resolve_lenses",
               "kind": "raise",
-              "line": 48
+              "line": 51
             }
           ],
-          "hash": "5a323e4142a239317cb59e4ba721df3f4e9a71d895eac15efc6796a01a5191e3",
+          "hash": "c77be944ade6a686027dca6e3841ff07d13190912baa487845756a5ff8e903fd",
           "importsFiles": [
             "src/prism/lenses/base.py"
           ],
@@ -4661,7 +4723,7 @@
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 8,
+      "testedBy": 9,
       "unresolvedSites": 0
     },
     {
@@ -5096,7 +5158,7 @@
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 27,
+      "testedBy": 28,
       "unresolvedSites": 0
     },
     {
@@ -5203,35 +5265,30 @@
             {
               "in": "_v5_number",
               "kind": "raise",
-              "line": 170
+              "line": 171
             },
             {
               "in": "enc",
               "kind": "raise",
-              "line": 209
+              "line": 210
             },
             {
               "in": "_reject_non_finite",
               "kind": "raise",
-              "line": 237
-            },
-            {
-              "in": "_verify_row",
-              "kind": "except",
-              "line": 545
+              "line": 238
             },
             {
               "in": "verify_receipt_dict",
               "kind": "except",
-              "line": 613
+              "line": 584
             },
             {
-              "in": "verify_receipt_dict",
+              "in": "_verify_with_backend",
               "kind": "except",
-              "line": 662
+              "line": 642
             }
           ],
-          "hash": "4982f6f5773046d2b3d493d2248e88545b9238108fab3d8a5ae659a5bd5f8a62",
+          "hash": "13638bb0792cc94f191cb9bdd5097f6b02f9e317da19fea1dc9e9cbcc4da568b",
           "importsFiles": [
             "src/prism/core/types.py",
             "src/prism/receipts/signing.py"
@@ -5241,7 +5298,7 @@
             {
               "calls": [
                 {
-                  "line": 247,
+                  "line": 248,
                   "name": "prism_dev_enabled",
                   "target": {
                     "file": "src/prism/receipts/signing.py"
@@ -5256,32 +5313,67 @@
             {
               "calls": [
                 {
-                  "line": 607,
+                  "line": 573,
+                  "name": "ALG_HMAC",
+                  "passed": true,
+                  "target": {
+                    "file": "src/prism/receipts/signing.py"
+                  }
+                },
+                {
+                  "line": 578,
                   "name": "HmacBackend",
                   "target": {
                     "file": "src/prism/receipts/signing.py"
                   }
                 },
                 {
-                  "line": 610,
+                  "line": 581,
                   "name": "from_public_pem",
                   "target": {
                     "file": "src/prism/receipts/signing.py"
                   }
                 },
                 {
-                  "line": 247,
+                  "line": 248,
                   "name": "prism_dev_enabled",
                   "target": {
                     "file": "src/prism/receipts/signing.py"
                   },
                   "via": "_dev_kid_untrusted"
+                },
+                {
+                  "line": 641,
+                  "name": "verify",
+                  "target": null,
+                  "via": "_verify_with_backend"
                 }
               ],
               "exported": true,
               "invokedAtTopLevel": false,
               "isDefaultExport": false,
               "name": "verify_receipt_dict"
+            },
+            {
+              "calls": [
+                {
+                  "line": 248,
+                  "name": "prism_dev_enabled",
+                  "target": {
+                    "file": "src/prism/receipts/signing.py"
+                  },
+                  "via": "_dev_kid_untrusted"
+                },
+                {
+                  "line": 641,
+                  "name": "verify",
+                  "target": null
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "_verify_with_backend"
             }
           ]
         }
@@ -5306,7 +5398,7 @@
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 21,
+      "testedBy": 22,
       "unresolvedSites": 0
     },
     {
@@ -5354,7 +5446,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "11a6ebdb352379e11c85f3a2018e274265e033eae003b2c2537bdc6cfc31ef99",
+          "hash": "cbb666eb870c9031ebd43b4fcb102aba74853e3a15cec76b9d997fffcd74285e",
           "path": "README.md"
         },
         {
@@ -5526,7 +5618,7 @@
               "line": 580
             }
           ],
-          "hash": "ec6db0c1a1d11cc69c5bb5615d1dfee5ce2817dfbdfec7b75673ef4d4fe88fb1",
+          "hash": "f41dbc30980b8a4eb9e80956c0c90abb2c4fc9d19e8a061fc660f3ec1cdefa88",
           "importsFiles": [
             "src/prism/__init__.py",
             "src/prism/core/engine.py",
@@ -5691,7 +5783,7 @@
               "line": 218
             }
           ],
-          "hash": "3c2a67ac9b014d9508321066a68b6190bfd7a29432605ebeadbc9dd0ebfb7964",
+          "hash": "5c821811667ae3cab9d80ccef6e378faee6cfa65664309a46e0cd1f852665b45",
           "importsFiles": [
             "src/prism/core/engine.py",
             "src/prism/core/setup.py",
@@ -5725,7 +5817,7 @@
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 11,
+      "testedBy": 12,
       "unresolvedSites": 0
     },
     {
@@ -5793,11 +5885,11 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "c7c4430187f65ae5492eb9b95e4662ad80a1ec0e0a07c487461e14e709a3d466",
+          "hash": "7c63f6b5695a5e075de7b0f12a481d996cab325285b75bca8caaa4ec6035952b",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "ede5fe47605b55555e8d3ed7b2eb904e0c9b03a975348882ae0a870ef5b98bb7",
+          "hash": "a9dbd78ad9a594bb66db4de6cd33570dddccbe325e7371c7eadb6e03d1ede2cb",
           "path": "site/package.json"
         },
         {
@@ -5862,19 +5954,19 @@
           "path": "site/src/content/docs/handbook/index.md"
         },
         {
-          "hash": "41e4e0857cca1333184174f7459ce7796cb0d99a8c6a68891125dcf032dee86e",
+          "hash": "91b95ec0610a0697a797147b5e2e465999c87ffafe6a95899dc29dd244c9a087",
           "path": "site/src/content/docs/handbook/local-verifier.md"
         },
         {
-          "hash": "2f0856cd3fb1b98839e5fa8ab564db46b68542c91ce0c68152461e4a75af18a2",
+          "hash": "69bbf9a3654687c1a58f4990355256f9ec931005b655685ae747c0c8421ccbd9",
           "path": "site/src/content/docs/handbook/receipts.md"
         },
         {
-          "hash": "b93404c250df2d95322b38ae588e4699ad30bab4902318f061b4a75a9ff0673f",
+          "hash": "aed4665528d43000dd2248b75807732c3fee1bc638d8b40036d6234eedbe7008",
           "path": "site/src/content/docs/handbook/reference.md"
         },
         {
-          "hash": "ad40dc5267caed4d4b734855df06d079d9d1818c9d15ed70dcef4da7f110bc68",
+          "hash": "c9c2c025da9bb9897173a96977a97b6c01e52f1807925322ce52fddbb627ea9e",
           "path": "site/src/content/docs/handbook/sycophancy.md"
         },
         {
@@ -5983,7 +6075,7 @@
         },
         {
           "constantOnly": true,
-          "hash": "caf8bcf54e88b4fd0157d03ba6578dd2da430be5ce0a81d41f64d62a6c0ec988",
+          "hash": "e1c11dc9a8c6dcac70b0181eef9489728016d312813110219bd0fac5a6169fdf",
           "importNames": [
             {
               "form": "import",
@@ -6012,7 +6104,7 @@
           "path": "site/src/styles/global.css"
         },
         {
-          "hash": "b17173f07c0db8b532533b5de48035355a12d9582f0918d75b12214b07d53a17",
+          "hash": "c782641b4b3be4d37a524aa0c480f5a41d69f1eabad931cd69345dbf3b717132",
           "path": "site/src/styles/starlight-custom.css"
         },
         {
@@ -6519,6 +6611,14 @@
           "path": "tests/integration/__init__.py"
         },
         {
+          "hash": "569be5f59e0a3ae24694d3368a7358990de32591c21491d48b9886d2e0c1ca39",
+          "importsFiles": [
+            "src/prism/eval/container_sandbox.py",
+            "src/prism/eval/familygen.py"
+          ],
+          "path": "tests/integration/labeler_smoke.py"
+        },
+        {
           "exports": [
             "test_live_groundedness_outcome"
           ],
@@ -6534,6 +6634,8 @@
         },
         {
           "exports": [
+            "test_citations_enforce_latency_budget_and_cancel_inflight",
+            "test_citations_execute_concurrently_and_preserve_order",
             "test_contradicted_by_lens_revises",
             "test_fabricated_citation_refuses",
             "test_invalid_artifact_refused",
@@ -6546,7 +6648,7 @@
             "test_resolved_supported_surfaces_full_abstract",
             "test_two_citations_same_identifier_keep_distinct_pins"
           ],
-          "hash": "a0497b88d1f530562ca93caf5b3e6a258096c7e3e45a9302ede23cecf4561ed6",
+          "hash": "be299e446e60a8d53c86d383e719116b98abd0fe152ca06f6b032ec6000fd669",
           "importsFiles": [
             "src/prism/core/engine.py",
             "src/prism/core/routing.py",
@@ -6634,7 +6736,7 @@
             "make_app",
             "store"
           ],
-          "hash": "db6b4c026c34f1ed470ddb62e02fab3b698ba6db3806222f2dead9b03de967e5",
+          "hash": "17ce292bfbfd3dfae7de7fa8a020bf00956d685184d9ac639d29ddf7e1b0f3fb",
           "importOrder": [
             "src/prism/core/types.py",
             "src/prism/http/app.py",
@@ -6730,7 +6832,7 @@
             "test_three_genuine_pass_with_one_errored_lens_accepts",
             "test_two_of_four_errored_is_verifier_unavailable"
           ],
-          "hash": "36c9dcc0b3228305adb954e0e84ff4c414550359852d83840697f4bbe915af29",
+          "hash": "86c593558921ce4c3e8806a638384c3bd0a78cf1768f5f432ed124d133565111",
           "importOrder": [
             "src/prism/core/engine.py",
             "src/prism/core/routing.py",
@@ -6936,22 +7038,28 @@
           "exports": [
             "test_container_argv_is_isolated_and_passes_on_rc0",
             "test_container_exit_mapping",
-            "test_container_timeout_kills_and_labels",
+            "test_container_required",
+            "test_container_timeout_kills_removes_and_labels",
+            "test_container_timeout_still_runs_rm_if_kill_errors",
             "test_docker_available",
-            "test_router_falls_back_when_docker_unavailable",
+            "test_readable_mount_and_startup_failure",
             "test_router_stdlib_problem_uses_in_process_sandbox",
             "test_router_uses_container_for_lib_problems"
           ],
-          "hash": "f4565e9f708a61f9cf910ede8990601ab9db2ddd10afb9b98418c769ba679048",
+          "hash": "e9901d3fabed0223d6259d226578e3c5c59aab5e33eff1ccc878c2b60beb39bc",
           "importsFiles": [
             "src/prism/eval/container_sandbox.py",
             "src/prism/eval/familygen.py"
           ],
+          "names": [
+            "src/prism/eval/runner.py"
+          ],
           "path": "tests/unit/test_container_sandbox.py",
-          "pytestStyle": true
+          "pytestStyle": true,
+          "testFramework": "pytest"
         },
         {
-          "hash": "7e8f1eb4308ef297674a26a3313624e6cb1ce9b499031641aa269015ee541b0f",
+          "hash": "a5b2d6a184ccf32d27321223cbb08c8d6b76285b7f1a9ce4c36a00db4b3ad6f0",
           "importsFiles": [
             "src/prism/core/engine.py",
             "src/prism/core/routing.py",
@@ -6988,7 +7096,7 @@
           "testFramework": "pytest"
         },
         {
-          "hash": "b1c51c131f9e09607cfba33f087ac94ecc229379583e359762f22e9c695f8557",
+          "hash": "b60a597eb9a489e014f3301424fcf672d46c89ac53dd21ffa43924deccfd533d",
           "importOrder": [
             "src/prism/core/types.py",
             "src/prism/eval/harvest.py",
@@ -7058,9 +7166,10 @@
             "test_bigcodebench_signature_clean_vs_buggy",
             "test_clean_candidate_has_empty_signature",
             "test_errored_candidate_has_no_signature",
+            "test_isolated_environment_for_both_child_modes",
             "test_same_bug_matches_different_bug_differs"
           ],
-          "hash": "3b4c41b64e06d060f0376881d0e4b0d9af8c9b0a63fc33ce7ea7cdcef11de13d",
+          "hash": "093653fa24f9659b4d4a43f690fa8411f5b9f75bf5c81a28a4222d57b60c0b09",
           "importsFiles": [
             "src/prism/eval/bigcodebench.py",
             "src/prism/eval/livecodebench.py",
@@ -7104,11 +7213,12 @@
             "test_mutants_capped_per_clean",
             "test_perplexity_covariate_is_recorded",
             "test_problem_of_maps_every_sample",
+            "test_required_image_preflight",
             "test_seed_problems_are_well_formed",
             "test_transient_gen_error_does_not_crash_the_build",
             "test_unrunnable_artifact_is_skipped_not_labeled_buggy"
           ],
-          "hash": "114a64ad531abc7d63062d72e35b88eb5798f03692b897d6c8d6e855931981d1",
+          "hash": "9ca880194f775bbba599c47f1dfe053dc9e8374cf93ef1d12c033e55867837d2",
           "importOrder": [
             "src/prism/eval/familygen.py",
             "src/prism/eval/livecodebench.py",
@@ -7120,7 +7230,8 @@
             "src/prism/eval/livecodebench.py"
           ],
           "path": "tests/unit/test_familygen.py",
-          "pytestStyle": true
+          "pytestStyle": true,
+          "testFramework": "pytest"
         },
         {
           "hash": "0f04dbc6220eb6dfed661f27be730ab03ed8fa63326e8e31faaf83607afa3c9a",
@@ -7142,10 +7253,14 @@
             "test_decode_private_tests_plain_json",
             "test_max_cases_caps_baked_tests",
             "test_offline_keeps_functional_skips_stdin",
-            "test_online_rejects_unknown_version"
+            "test_online_rejects_unknown_version",
+            "test_online_selects_only_pinned_data",
+            "test_only_one_legacy_string_is_allowed",
+            "test_private_test_size_and_shape"
           ],
-          "hash": "d8453b54285f7eab1cfcd64b1d58f85f15d68709c5222b5513fdac196af2acac",
+          "hash": "0ce896277f8491475e958a2c3153122ae9c1261d1759a2f119aa8b2436bc3a61",
           "importsFiles": [
+            "src/prism/core/types.py",
             "src/prism/eval/livecodebench.py",
             "src/prism/eval/sandbox.py"
           ],
@@ -7186,7 +7301,7 @@
             "test_tool_hints_match_audited_behavior",
             "test_verify_tool_does_not_require_caller_model"
           ],
-          "hash": "1b6c5cef5ff79cf0e2e88ca6c30446757a9e39652454923b6686c6b42f5c18d5",
+          "hash": "a519c2980a307528d4e8a6c97384af5753d091823ec4e8dea7539b024d4135f3",
           "importsFiles": [
             "src/prism/mcp/server.py"
           ],
@@ -7363,6 +7478,17 @@
         },
         {
           "exports": [
+            "test_response_provider_selection"
+          ],
+          "hash": "3bcbc1f8127d9971fc2837e308a27f0c4ad7ff70ec879fa670c1b38bf9c9df5b",
+          "importsFiles": [
+            "src/prism/cli/main.py"
+          ],
+          "path": "tests/unit/test_response_contract.py",
+          "pytestStyle": true
+        },
+        {
+          "exports": [
             "test_arxiv_empty_feed_is_fabricated",
             "test_arxiv_resolved_carries_abstract",
             "test_arxiv_retries_then_resolves_on_transient_429",
@@ -7495,7 +7621,10 @@
           "pytestStyle": true
         },
         {
-          "hash": "32f88ed4df88c636e40b6e65f813bc7841ada60b0d0591632ded5200bd2f322a",
+          "exports": [
+            "test_cli_receipt_roundtrip"
+          ],
+          "hash": "b75858ca9923619822a9660855fa2ee34cbfa7dc01ae3f6baf033cfe7bfd6217",
           "importsFiles": [
             "src/prism/cli/main.py",
             "src/prism/core/types.py",
@@ -7504,10 +7633,13 @@
           ],
           "path": "tests/unit/test_signing.py",
           "pytestStyle": true,
+          "spawns": [
+            "src/prism/cli/main.py"
+          ],
           "testFramework": "pytest"
         },
         {
-          "hash": "c8b6944d44a2211a9e6b1cd755d85e7e0503ccf44a80cd3ccaca48e8a1331e66",
+          "hash": "7a956046018f16190e01e2581873f978064a2f4ee9a90e2d548e14fc97c55e65",
           "importsFiles": [
             "src/prism/core/stripping.py"
           ],
@@ -7516,7 +7648,7 @@
           "testFramework": "pytest"
         },
         {
-          "hash": "d3db9d87ca3ccd526e2035b1f7d8251c2ae5c60cdcd46ad49a6a223dce897c30",
+          "hash": "4722c1f747c84244f1808a5f46543878e04054987c3e48694e44377ec13fd96a",
           "importsFiles": [
             "src/prism/core/submodularity.py",
             "src/prism/core/types.py"
@@ -7614,7 +7746,8 @@
       "origin": "authored",
       "role": "test",
       "testRunners": [
-        "pytest"
+        "pytest",
+        "python"
       ],
       "testedBy": 0,
       "unresolvedSites": 0
@@ -7622,7 +7755,7 @@
   ],
   "doors": [
     {
-      "checksCount": 2,
+      "checksCount": 3,
       "commands": [
         {
           "dir": "",
@@ -7668,9 +7801,18 @@
           "dir": "",
           "job": "test",
           "programs": [
+            "docker",
             "uv"
           ],
-          "step": "8"
+          "step": "Exercise the unprivileged Docker labeler and signature runner"
+        },
+        {
+          "dir": "",
+          "job": "test",
+          "programs": [
+            "uv"
+          ],
+          "step": "9"
         }
       ],
       "elsewhere": [],
@@ -7723,7 +7865,12 @@
         }
       ],
       "landings": [],
-      "mentions": [],
+      "mentions": [
+        {
+          "job": "test",
+          "path": "eval/docker/labeler.Dockerfile"
+        }
+      ],
       "name": "CI",
       "permissions": [
         "contents:read",
@@ -7740,6 +7887,11 @@
           "boundary": "core",
           "depth": 0,
           "files": 16
+        },
+        {
+          "boundary": "eval",
+          "depth": 0,
+          "files": 1
         },
         {
           "boundary": "eval-harness",
@@ -7779,11 +7931,18 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 63
+          "files": 65
         }
       ],
       "readers": [],
       "runs": [
+        {
+          "job": "test",
+          "packed": true,
+          "path": "eval/docker/labeler-requirements.txt",
+          "runKind": "checks",
+          "via": "docker build eval/docker/labeler.Dockerfile"
+        },
         {
           "directory": true,
           "job": "test",
@@ -7801,9 +7960,14 @@
           "job": "test",
           "path": "tests/",
           "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "path": "tests/integration/labeler_smoke.py",
+          "runKind": "executes"
         }
       ],
-      "runsCount": 3,
+      "runsCount": 5,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -7818,12 +7982,18 @@
       "stages": [],
       "tests": [
         {
+          "files": 1,
+          "job": "test",
+          "runner": "python",
+          "step": "Exercise the unprivileged Docker labeler and signature runner"
+        },
+        {
           "config": "pyproject.toml",
-          "files": 63,
+          "files": 65,
           "job": "test",
           "junit": true,
           "runner": "pytest",
-          "step": "8"
+          "step": "9"
         }
       ],
       "triggers": [
@@ -7836,6 +8006,7 @@
             ".github/workflows/**",
             "atlas/**",
             "codecov.yml",
+            "eval/docker/**",
             "fuzz/**",
             "pyproject.toml",
             "site/astro.config.mjs",
@@ -7875,7 +8046,7 @@
         {
           "adds": "flags",
           "job": "test",
-          "step": "8"
+          "step": "9"
         }
       ],
       "untrackedLandings": [
@@ -8945,8 +9116,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "2ff7a81415b6dfaf5992fec7d7454c95ed373fdd",
-    "tracked": 368
+    "commit": "712aa0009d41ffe556930998e3342e003b5fe533",
+    "tracked": 370
   },
   "landings": [
     {
@@ -9067,6 +9238,16 @@
         }
       ],
       "target": "eval/corpus/tool_call",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": ".github/workflows/ci.yml",
+          "confidence": "config"
+        }
+      ],
+      "target": "eval/docker/labeler.Dockerfile",
       "writers": []
     },
     {
@@ -9447,8 +9628,8 @@
       "manifest": "site/package.json",
       "name": "@mcptoolshop/site-theme",
       "purl": "pkg:npm/%40mcptoolshop/site-theme",
-      "range": "^2.2.0",
-      "version": "2.2.0",
+      "range": "^2.4.3",
+      "version": "2.4.3",
       "versionFrom": "site/package-lock.json"
     },
     {
@@ -9498,17 +9679,20 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 64,
+  "testFiles": 66,
   "testsNotRun": [
     "specialist/probes/test_sycophancy_probes.py"
   ],
   "unassigned": [],
   "unseen": [
     {
-      "files": [
-        "eval/docker/labeler.Dockerfile"
+      "items": [
+        {
+          "kind": "image",
+          "path": "eval/docker/labeler.Dockerfile"
+        }
       ],
-      "kind": "deploy"
+      "kind": "shipped"
     }
   ]
 }
