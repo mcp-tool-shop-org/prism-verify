@@ -1,19 +1,14 @@
 # prism-verify: how it works
 
-Mapped at 2027-01-02 from commit c51be21 by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit 3e08ef9 by Atlas 1.28.0.
 
 ## What this is
 
 19 parts, mostly Python (209 files), JavaScript (6), Astro (3), CSS (2) and TypeScript (2). Work enters through 7 doors; the busiest is CI, which reaches 13 parts. It publishes to PyPI and @mcptoolshop/prism-verify to npm. It deploys a site to GitHub Pages. People run prism and prism-mcp.
 
-## What changed since 2027-01-02 (712aa00)
+## What changed since 2027-01-02 (c51be21)
 
-- CI now also runs site/astro.config.mjs and site/src/.
-- CI now also checks npm/bin/prism.js.
-- prism-mcp (pyproject.toml) is a new command. It runs src/prism/mcp/server.py.
-- npm/package.json is now also read by .github/workflows/ci.yml.
-- pyproject.toml is now also read by .github/workflows/ci.yml.
-- 3 files added and 15 changed content, across 7 parts.
+Nothing structural changed since 2027-01-02; 2 files changed content.
 
 ## What comes in
 
@@ -64,7 +59,7 @@ CI writes only to eval/corpus-familyab-v3/, which is not tracked.
 
 No two source files changed together often enough to name.
 
-Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits.
+Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do.
 
 ## What no test touches
 
@@ -121,6 +116,6 @@ Start at src/prism/cli/main.py, which leads on to src/prism/core/engine.py and s
 - 18 writes and 30 reads go to a path their caller passes, not to this repository.
 - 1 read goes to the directory the command is run in (eval/), not to this repository.
 - There is a Dockerfile at eval/docker/labeler.Dockerfile that a workflow builds and none pushes; what ships from it goes from outside this repository, and is not on this page.
-- Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.
+- Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
 Regenerate with `npx --yes @dogfood-lab/atlas map`.

@@ -61,16 +61,12 @@ DEFAULT_MAX_ARTIFACT_BYTES = 256 * 1024
 IDEMPOTENCY_MAX = 10_000
 IDEMPOTENCY_TTL_S = 600.0
 
-# Dead-letter ring bound (SURF-A-003) — most-recent async failures kept for /healthz visibility;
-# every append also emits a structured log so nothing is silently buried.
+# Dead-letter ring bound (SURF-A-003) — most-recent async failures tracked for the /healthz
+# aggregate count; every append emits a structured WARN log so nothing is silently buried.
 DEAD_LETTER_MAX = 1000
 
 # Header carrying the per-request correlation id (inbound, echoed back, and in the access log).
 REQUEST_ID_HEADER = "X-Request-ID"
-
-# How many recent dead-letters /healthz surfaces inline (the full ring is DEAD_LETTER_MAX). Keep the
-# inline summary small so a /healthz poll stays cheap; operators get the rest from the WARN logs.
-HEALTHZ_DEAD_LETTER_SAMPLE = 10
 
 logger = logging.getLogger("prism.http")
 access_logger = logging.getLogger("prism.http.access")
@@ -349,7 +345,8 @@ def create_app(
         URL/query, which can carry tokens — attempt count, last status, refusal reason) so an
         operator has a trace even though the ring is in-memory and wiped on restart. The ``entry``
         carries NO secret/signature material by construction. The ring is capped at the most recent
-        ``DEAD_LETTER_MAX`` and a bounded sample is exposed on /healthz for live inspection.
+        ``DEAD_LETTER_MAX``; unauthenticated /healthz exposes only the aggregate count, never
+        per-delivery webhook hosts, receipt IDs, or internal error details.
         """
         access_safe = {k: v for k, v in entry.items() if k not in ("secret", "signature")}
         logger.warning("async delivery dead-lettered: %s", json.dumps(access_safe, default=str))
@@ -479,8 +476,7 @@ def create_app(
             "families": sorted(engine._providers.keys()),  # configured verifier families
             "verifiers": verifiers,  # per cross-family route: configured + breaker open/closed
             "degraded": degraded,  # True iff ANY known route's breaker is open
-            "dead_letters": len(dead_letter),  # async deliveries that failed (also WARN-logged)
-            "recent_dead_letters": dead_letter[-HEALTHZ_DEAD_LETTER_SAMPLE:],  # bounded; no secrets
+            "dead_letters": len(dead_letter),  # aggregate count only (details are WARN-logged)
         }
 
     @app.post("/verify")
