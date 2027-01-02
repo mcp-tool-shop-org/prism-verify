@@ -281,4 +281,4 @@ class TestCliBoundsAndErrors:
         assert result.exit_code == 0
         lower = result.output.lower()
         assert "deferred alpha-fit" not in lower
-        assert "mike-gated" not in lower
+        assert "-gated" not in lower
