@@ -123,22 +123,22 @@
     "fileCounts": {
       "added": 0,
       "assigned": 0,
-      "changed": 7,
+      "changed": 6,
       "moved": 0,
-      "parts": 2,
+      "parts": 4,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2027-01-02; 7 files changed content.",
+        "sentence": "Nothing structural changed since 2027-01-02; 6 files changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "3e08ef90f20466b293c3b2372aa0ac5d7ed5d190",
-      "generatedAt": "2027-01-02T12:51:19.109Z"
+      "commit": "a3c9f91ae4609347abe7024867ac1dabe6552ac6",
+      "generatedAt": "2027-01-02T13:10:48.713Z"
     },
     "unchanged": true
   },
@@ -147,7 +147,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "a3c9f91ae4609347abe7024867ac1dabe6552ac6",
+  "commit": "e3f7778a694f8f465db0f0e9f687a1403d21d9d1",
   "defaultBranch": "main",
   "derived": "19 parts, mostly Python (209 files), JavaScript (6), Astro (3), CSS (2) and TypeScript (2). Work enters through 7 doors; the busiest is CI, which reaches 13 parts. It publishes to PyPI and @mcptoolshop/prism-verify to npm. It deploys a site to GitHub Pages. People run prism and prism-mcp.",
   "doors": [
@@ -716,12 +716,12 @@
       ]
     }
   ],
-  "generatedAt": "2027-01-02T13:10:48.713Z",
+  "generatedAt": "2027-01-02T14:52:39.762Z",
   "limits": [
     "2 import sites name a path outside this repository, so what they load is not followed.",
     "3 writes and 5 reads use paths built at run time and are not named here.",
     "2 writes go to places this repository does not track, so they are not listed as generated.",
-    "18 writes and 30 reads go to a path their caller passes, not to this repository.",
+    "18 writes and 31 reads go to a path their caller passes, not to this repository.",
     "1 read goes to the directory the command is run in (eval/), not to this repository.",
     "There is a Dockerfile at eval/docker/labeler.Dockerfile that a workflow builds and none pushes; what ships from it goes from outside this repository, and is not on this page.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."

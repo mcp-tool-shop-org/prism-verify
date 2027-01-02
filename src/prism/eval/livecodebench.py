@@ -33,8 +33,9 @@ import json
 import pickletools
 import re
 import zlib
+from collections.abc import Sequence
 from dataclasses import asdict
-from datetime import datetime
+from datetime import UTC, date, datetime, time
 from pathlib import Path
 
 from prism.eval.familygen import ProblemSpec
@@ -119,6 +120,19 @@ def _jsonify(value: object) -> object:
     return value
 
 
+def _append_cases(
+    cases: list[dict[str, object]], raw: Sequence[object], max_cases: int
+) -> None:
+    for t in raw:
+        if len(cases) >= max_cases:
+            break
+        if not isinstance(t, dict) or "input" not in t or "output" not in t:
+            continue
+        lines = [ln for ln in str(t["input"]).split("\n") if ln.strip() != ""]
+        args = [_jsonify(_parse_arg(ln)) for ln in lines]
+        cases.append({"args": args, "expected": _jsonify(_parse_expected(str(t["output"])))})
+
+
 def build_cases(
     public_blob: str, private_blob: str, *, max_cases: int = 50
 ) -> list[dict[str, object]]:
@@ -130,16 +144,12 @@ def build_cases(
     real LCB problems can carry HUNDREDS of private cases (observed: 3 MB of baked test_code), which a
     representative subset reliably labels clean/buggy without ballooning the corpus + content-hash.
     """
-    raw = list(json.loads(public_blob)) + decode_private_tests(private_blob)
+    if max_cases <= 0:
+        return []
     cases: list[dict[str, object]] = []
-    for t in raw:
-        if not isinstance(t, dict) or "input" not in t or "output" not in t:
-            continue
-        lines = [ln for ln in str(t["input"]).split("\n") if ln.strip() != ""]
-        args = [_jsonify(_parse_arg(ln)) for ln in lines]
-        cases.append({"args": args, "expected": _jsonify(_parse_expected(str(t["output"])))})
-        if len(cases) >= max_cases:
-            break
+    _append_cases(cases, list(json.loads(public_blob)), max_cases)
+    if len(cases) < max_cases:
+        _append_cases(cases, decode_private_tests(private_blob), max_cases)
     return cases
 
 
@@ -174,14 +184,60 @@ def _build_check_code(func_name: str, cases: list[dict[str, object]]) -> str:
     )
 
 
-def _row_to_spec(row: dict[str, object], *, index: int, max_cases: int = 50) -> ProblemSpec | None:
-    """Map ONE row to a functional ``ProblemSpec``, or ``None`` if it is a (deferred) stdin problem."""
+_DATE_ONLY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def _to_utc(dt: datetime) -> datetime:
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=UTC)
+    return dt.astimezone(UTC)
+
+
+def _parse_bound(raw: str, *, end_of_day: bool = False) -> datetime:
+    s = raw.strip()
+    if _DATE_ONLY.match(s):
+        day = date.fromisoformat(s)
+        return datetime.combine(day, time.max if end_of_day else time.min, tzinfo=UTC)
+    return _to_utc(datetime.fromisoformat(s))
+
+
+def _date_in_window(
+    contest_date: str | None, start_date: str | None, end_date: str | None
+) -> bool:
+    """True if contest_date is inside [start_date, end_date] (inclusive of full end calendar day)."""
+    if start_date is None and end_date is None:
+        return True
+    if not contest_date:
+        return False
+    try:
+        when = _to_utc(datetime.fromisoformat(contest_date.strip()))
+    except ValueError:
+        return False
+    if start_date is not None and when < _parse_bound(start_date, end_of_day=False):
+        return False
+    if end_date is not None and when > _parse_bound(end_date, end_of_day=True):
+        return False
+    return True
+
+
+def _row_to_spec(
+    row: dict[str, object],
+    *,
+    index: int,
+    max_cases: int = 50,
+    start_date: str | None = None,
+    end_date: str | None = None,
+) -> ProblemSpec | None:
+    """Map ONE row to a functional ``ProblemSpec``, or ``None`` if filtered or a (deferred) stdin problem."""
     for col in _REQUIRED_COLUMNS:
         if col not in row:
             raise LCBColumnError(
                 f"LiveCodeBench row (index={index}) is missing required column {col!r}; columns "
                 f"present: {sorted(row)}. Refusing to map — a renamed test column would mislabel."
             )
+    contest_date = str(row.get("contest_date") or "") or None
+    if not _date_in_window(contest_date, start_date, end_date):
+        return None
     metadata = json.loads(str(row["metadata"])) if row["metadata"] else {}
     func_name = metadata.get("func_name") if isinstance(metadata, dict) else None
     if not func_name:
@@ -202,7 +258,7 @@ def _row_to_spec(row: dict[str, object], *, index: int, max_cases: int = 50) -> 
         entry_point=SOLUTION_CLASS,
         test_code=_build_check_code(str(func_name), cases),
         libs=(),  # LiveCodeBench functional problems are algorithmic / stdlib
-        contest_date=str(row.get("contest_date") or "") or None,
+        contest_date=contest_date,
         difficulty=str(row.get("difficulty", "")),
         source="livecodebench",
     )
@@ -210,19 +266,7 @@ def _row_to_spec(row: dict[str, object], *, index: int, max_cases: int = 50) -> 
 
 def _within_window(spec: ProblemSpec, start_date: str | None, end_date: str | None) -> bool:
     """True if the spec's contest_date is inside [start_date, end_date] (YYYY-MM-DD bounds)."""
-    if start_date is None and end_date is None:
-        return True
-    if not spec.contest_date:
-        return False
-    try:
-        when = datetime.fromisoformat(spec.contest_date)
-    except ValueError:
-        return False
-    if start_date is not None and when < datetime.fromisoformat(start_date):
-        return False
-    if end_date is not None and when > datetime.fromisoformat(end_date):
-        return False
-    return True
+    return _date_in_window(spec.contest_date, start_date, end_date)
 
 
 def load_livecodebench_offline(
@@ -248,8 +292,14 @@ def load_livecodebench_offline(
         rowobj = json.loads(line)
         if not isinstance(rowobj, dict):
             raise LCBColumnError(f"fixture line {index} is not a JSON object: {line[:80]!r}")
-        spec = _row_to_spec(rowobj, index=index, max_cases=max_cases)
-        if spec is None or not _within_window(spec, start_date, end_date):
+        spec = _row_to_spec(
+            rowobj,
+            index=index,
+            max_cases=max_cases,
+            start_date=start_date,
+            end_date=end_date,
+        )
+        if spec is None:
             continue
         specs.append(spec)
         if limit is not None and len(specs) >= limit:
@@ -279,8 +329,14 @@ def _load_hf(
     ds = load_dataset("json", data_files={"test": files}, split="test", streaming=True)
     specs: list[ProblemSpec] = []
     for index, row in enumerate(ds):
-        spec = _row_to_spec(dict(row), index=index, max_cases=max_cases)
-        if spec is None or not _within_window(spec, start_date, end_date):
+        spec = _row_to_spec(
+            dict(row),
+            index=index,
+            max_cases=max_cases,
+            start_date=start_date,
+            end_date=end_date,
+        )
+        if spec is None:
             continue
         specs.append(spec)
         if limit is not None and len(specs) >= limit:

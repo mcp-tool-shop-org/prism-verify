@@ -225,7 +225,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "providers",
-      "qualifyingSourceCommits": 1,
+      "qualifyingSourceCommits": 2,
       "rebaseline": null
     },
     {
@@ -347,7 +347,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 12,
+      "qualifyingSourceCommits": 13,
       "rebaseline": null
     }
   ],
@@ -395,8 +395,8 @@
         "path": "README.md"
       },
       {
-        "commits": 13,
-        "lines": 446,
+        "commits": 14,
+        "lines": 452,
         "path": "atlas/README.md"
       },
       {
@@ -405,18 +405,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 13,
-        "lines": 2089,
+        "commits": 14,
+        "lines": 2101,
         "path": "atlas/page.json"
       },
       {
-        "commits": 13,
-        "lines": 8927,
+        "commits": 14,
+        "lines": 8989,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 13,
-        "lines": 14313,
+        "commits": 14,
+        "lines": 14430,
         "path": "atlas/structure.json"
       },
       {
@@ -780,9 +780,34 @@
         "path": "src/prism/mcp/server.py"
       },
       {
-        "commits": 3,
-        "lines": 331,
+        "commits": 1,
+        "lines": 59,
+        "path": "src/prism/providers/anthropic.py"
+      },
+      {
+        "commits": 1,
+        "lines": 71,
+        "path": "src/prism/providers/google.py"
+      },
+      {
+        "commits": 1,
+        "lines": 31,
+        "path": "src/prism/providers/local_verifier.py"
+      },
+      {
+        "commits": 1,
+        "lines": 3,
+        "path": "src/prism/providers/openai.py"
+      },
+      {
+        "commits": 4,
+        "lines": 334,
         "path": "src/prism/providers/openrouter.py"
+      },
+      {
+        "commits": 1,
+        "lines": 31,
+        "path": "src/prism/providers/sycophancy.py"
       },
       {
         "commits": 1,
@@ -866,6 +891,11 @@
       },
       {
         "commits": 1,
+        "lines": 269,
+        "path": "tests/unit/test_providers.py"
+      },
+      {
+        "commits": 1,
         "lines": 19,
         "path": "tests/unit/test_response_contract.py"
       },
@@ -910,9 +940,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2027-01-02T13:10:48.713Z",
+  "generatedAt": "2027-01-02T14:52:39.762Z",
   "generatedFrom": {
-    "commit": "a3c9f91ae4609347abe7024867ac1dabe6552ac6"
+    "commit": "e3f7778a694f8f465db0f0e9f687a1403d21d9d1"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -926,43 +956,43 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
@@ -983,16 +1013,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2027-01-02T07:55:20-05:00",
+    "headDate": "2027-01-02T08:16:08-05:00",
     "inScopeFiles": 378,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 31,
+    "qualifyingCommits": 32,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-07-06T12:55:20.000Z",
+    "since": "2026-07-06T13:16:08.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
