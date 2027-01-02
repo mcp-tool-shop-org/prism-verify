@@ -59,7 +59,13 @@ def test_container_argv_is_isolated_and_passes_on_rc0() -> None:
     assert out.passed is True
     argv = _run_argv(r)
     assert "--network" in argv and "none" in argv
+    assert "--cap-drop=ALL" in argv
+    assert "--security-opt=no-new-privileges" in argv
+    assert argv[argv.index("--user") + 1] == "10001:10001"
     assert "--read-only" in argv
+    tmpfs = argv[argv.index("--tmpfs") + 1]
+    assert tmpfs == "/tmp:rw,noexec,nosuid,nodev,size=64m"
+    assert ",exec" not in tmpfs
     assert any(a == "--memory" for a in argv)
     assert any(a == "--pids-limit" for a in argv)
     assert "img:test" in argv
@@ -73,11 +79,29 @@ def test_container_exit_mapping() -> None:
     assert err.status == "error" and err.is_buggy is True
 
 
-def test_container_timeout_kills_and_labels() -> None:
+def test_container_timeout_kills_removes_and_labels() -> None:
     r = _Runner(run_timeout=True)
     out = run_candidate_in_container("x", "y", "e", runner=r)
     assert out.status == "timeout"
-    assert any(len(c) > 1 and c[1] == "kill" for c in r.calls)  # best-effort cleanup attempted
+    assert any(len(c) > 1 and c[1] == "kill" for c in r.calls)
+    assert any(len(c) > 2 and c[1:3] == ["rm", "-f"] for c in r.calls)
+
+
+def test_container_timeout_still_runs_rm_if_kill_errors() -> None:
+    calls: list[list[str]] = []
+
+    def flaky_cleanup(argv, **kwargs):  # type: ignore[no-untyped-def]
+        calls.append(list(argv))
+        sub = argv[1] if len(argv) > 1 else ""
+        if sub == "run":
+            raise subprocess.TimeoutExpired(cmd=argv, timeout=kwargs.get("timeout"))
+        if sub == "kill":
+            raise OSError("container already exited")
+        return subprocess.CompletedProcess(argv, 0, b"", b"")
+
+    out = run_candidate_in_container("x", "y", "e", runner=flaky_cleanup)
+    assert out.status == "timeout"
+    assert [c[1] for c in calls] == ["run", "kill", "rm"]
 
 
 def test_router_uses_container_for_lib_problems() -> None:

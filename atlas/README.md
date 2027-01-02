@@ -1,18 +1,22 @@
 # prism-verify: how it works
 
-Mapped at 2026-12-09 from commit 2ff7a81 by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit 712aa00 by Atlas 1.28.0.
 
 ## What this is
 
-19 parts, mostly Python (206 files), JavaScript (6), CSS (2), TypeScript (2) and Astro (1). Work enters through 6 doors; the busiest is CI, which reaches 10 parts. It publishes to PyPI and @mcptoolshop/prism-verify to npm. It deploys a site to GitHub Pages. People run prism.
+19 parts, mostly Python (208 files), JavaScript (6), CSS (2), TypeScript (2) and Astro (1). Work enters through 6 doors; the busiest is CI, which reaches 11 parts. It publishes to PyPI and @mcptoolshop/prism-verify to npm. It deploys a site to GitHub Pages. People run prism.
 
-## What changed since 2026-12-07 (4a46a2d)
+## What changed since 2026-12-09 (2ff7a81)
 
-Nothing structural changed since 2026-12-07; 7 files changed content.
+- CI's push trigger now also names `eval/docker/**`.
+- CI now also runs tests/integration/labeler_smoke.py.
+- CI now also checks eval/docker/labeler-requirements.txt.
+- eval/docker/labeler.Dockerfile is now read by .github/workflows/ci.yml.
+- 2 files added and 36 changed content, across 10 parts.
 
 ## What comes in
 
-1. **CI.** On a pull request; on a push touching 11 paths; or by hand. Runs tests/; checks fuzz/ and src/.
+1. **CI.** On a pull request; on a push touching 12 paths; or by hand. Runs tests/; checks fuzz/ and src/; packs eval/docker/labeler-requirements.txt into an image.
 2. **Release.** When a tag matching `v*` is pushed; when a release is published; or by hand. Runs src/prism/__main__.py; checks npm/bin/prism.js. On a release event or by hand, it also checks src/prism/.
 3. **Deploy site to GitHub Pages.** On a push to main touching 2 paths; or by hand. Runs site/astro.config.mjs and site/src/.
 4. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`23 5 * * 2`), Tuesday at 05:23 UTC; or by hand. Runs no file this map can see.
@@ -21,7 +25,7 @@ Nothing structural changed since 2026-12-07; 7 files changed content.
 
 ## What happens through CI
 
-1. The workflow runs tests/ in tests; it checks fuzz/ in fuzz and src/ (8 parts).
+1. The workflow runs tests/ in tests; it checks fuzz/ in fuzz and src/ (8 parts); it packs eval/docker/labeler-requirements.txt in eval into an image.
 2. It writes to eval/corpus-familyab-v3/, which is not tracked.
 3. It uploads coverage to Codecov.
 
@@ -54,11 +58,9 @@ CI writes only to eval/corpus-familyab-v3/, which is not tracked.
 
 ## What tends to change together
 
-No two source files, other than a file and its own test, changed together often enough to name.
+No two source files changed together often enough to name.
 
-1 file changed together with its own test, as expected.
-
-Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do.
+Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits.
 
 ## What no test touches
 
@@ -112,9 +114,9 @@ Start at src/prism/cli/main.py, which leads on to src/prism/core/engine.py and s
 - 2 import sites name a path outside this repository, so what they load is not followed.
 - 3 writes and 5 reads use paths built at run time and are not named here.
 - 2 writes go to places this repository does not track, so they are not listed as generated.
-- 18 writes and 28 reads go to a path their caller passes, not to this repository.
+- 18 writes and 29 reads go to a path their caller passes, not to this repository.
 - 1 read goes to the directory the command is run in (eval/), not to this repository.
-- There is a Dockerfile at eval/docker/labeler.Dockerfile that no workflow runs; what deploys from it does so from outside this repository, and is not on this page.
-- Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.
+- There is a Dockerfile at eval/docker/labeler.Dockerfile that a workflow builds and none pushes; what ships from it goes from outside this repository, and is not on this page.
+- Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.
 
 Regenerate with `npx --yes @dogfood-lab/atlas map`.

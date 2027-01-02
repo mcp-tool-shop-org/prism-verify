@@ -71,6 +71,10 @@ def docker_available(
     return proc.returncode == 0
 
 
+# Non-root UID:GID enforced at runtime even if a custom labeler image omits USER.
+CONTAINER_USER = "10001:10001"
+
+
 def _docker_argv(
     image: str,
     name: str,
@@ -86,12 +90,15 @@ def _docker_argv(
         docker_cmd, "run", "--rm", "--pull=never",
         "--name", name,
         "--network", "none",
+        "--cap-drop=ALL",
+        "--security-opt=no-new-privileges",
+        "--user", CONTAINER_USER,
         "--memory", f"{memory_mb}m",
         "--memory-swap", f"{memory_mb}m",  # no swap, so the memory cap holds
         "--pids-limit", str(pids_limit),
         "--cpus", str(cpus),
         "--read-only",
-        "--tmpfs", "/tmp:rw,size=64m,exec",  # tests create temp files
+        "--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=64m",  # tests create temp files, never exec
         "-e", "PYTHONDONTWRITEBYTECODE=1",
         "-v", f"{workdir}:/work:ro",
         "-w", "/work",
@@ -103,7 +110,7 @@ def _docker_argv(
 def _docker_run(
     argv: list[str], name: str, *, timeout_s: float, docker_cmd: str, runner: RunnerFn
 ) -> subprocess.CompletedProcess[bytes] | None:
-    """Run the container with timeout margin; kill + return None on a wall-clock blow."""
+    """Run the container with timeout margin; kill + rm + return None on a wall-clock blow."""
     try:
         proc = runner(argv, capture_output=True, timeout=timeout_s + 30.0, check=False)
         if proc.returncode in (125, 126, 127) or b"can't open file '/work/runner.py'" in (
@@ -112,11 +119,13 @@ def _docker_run(
             raise RuntimeError(f"Docker labeler failed to start (exit {proc.returncode})")
         return proc
     except subprocess.TimeoutExpired:
-        # Best-effort: stop the lingering container (the client was killed, not the engine).
-        try:
-            runner([docker_cmd, "kill", name], capture_output=True, timeout=20, check=False)
-        except (OSError, subprocess.SubprocessError):
-            pass
+        # Best-effort: stop and forcibly remove any lingering container (the client was killed,
+        # not the daemon, and --rm may not clean up if the engine was left mid-state).
+        for cleanup in ([docker_cmd, "kill", name], [docker_cmd, "rm", "-f", name]):
+            try:
+                runner(cleanup, capture_output=True, timeout=20, check=False)
+            except (OSError, subprocess.SubprocessError):
+                pass
         return None
 
 

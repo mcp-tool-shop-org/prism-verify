@@ -64,6 +64,32 @@ _PATTERNS: list[re.Pattern[str]] = [
     re.compile(r'"deepseek\.think[^"]*"\s*:\s*"[^"]*"', re.DOTALL),
 ]
 
+# Snapshot of the default pattern list so strip_reasoning can use the O(n) fast path
+# while still honoring tests that monkeypatch ``stripping._PATTERNS``.
+_DEFAULT_PATTERNS: tuple[re.Pattern[str], ...] = tuple(_PATTERNS)
+
+# Precompiled linear-scan helpers for the XML and vendor strip fast path.
+_XML_OPEN_EXACT: dict[str, re.Pattern[str]] = {
+    t: re.compile(rf"<{t}(?:\s[^>]*)?>") for t in _REASONING_TAGS
+}
+_XML_CLOSE_EXACT: dict[str, re.Pattern[str]] = {
+    t: re.compile(rf"</{t}\s*>") for t in _REASONING_TAGS
+}
+_COMBINED_VENDOR_STRIP: re.Pattern[str] = re.compile(
+    r'"(?:claude\.thinking|openai\.reasoning|gemini\.thinking|deepseek\.think)[^"]*"\s*:\s*"[^"]*"',
+    re.DOTALL,
+)
+_COMBINED_VERIFY_XML: re.Pattern[str] = re.compile(
+    rf"<(?:{'|'.join(_REASONING_TAGS)})(?:\s[^>]*)?>",
+    re.IGNORECASE,
+)
+_COMBINED_VERIFY_JSON: re.Pattern[str] = re.compile(
+    r'"(?:claude\.thinking|openai\.reasoning|gemini\.thinking|deepseek\.think)'
+    r'|"(?:reasoning|reasoning_?content|thinking|think|thoughts?|scratchpad|scratch'
+    r'|chain_?of_?thought|cot)"\s*:\s*["\[{]',
+    re.IGNORECASE,
+)
+
 # Reasoning-ish object keys dropped from JSON-parseable content, matched CASE-INSENSITIVELY at
 # any nesting depth and over ANY value shape (bare string, nested object, array, alternate
 # subfields like trace/steps, and double-encoded JSON strings). This is the JSON-key equivalent
@@ -114,6 +140,54 @@ _VERIFICATION_PATTERNS: list[re.Pattern[str]] = [
 ]
 
 
+def _drop_reasoning_keys_tracked(obj: Any) -> tuple[Any, bool]:
+    """Recursively drop reasoning-ish keys and report whether anything changed."""
+    if isinstance(obj, dict):
+        changed = False
+        result: dict[Any, Any] = {}
+        for k, v in obj.items():
+            if isinstance(k, str) and k.lower() in _REASONING_KEYS:
+                changed = True
+                continue
+            new_v, child_changed = _drop_reasoning_keys_tracked(v)
+            if child_changed:
+                changed = True
+            result[k] = new_v
+        return (result if changed else obj), changed
+    if isinstance(obj, list):
+        changed = False
+        result_list: list[Any] = []
+        for v in obj:
+            new_v, child_changed = _drop_reasoning_keys_tracked(v)
+            if child_changed:
+                changed = True
+            result_list.append(new_v)
+        return (result_list if changed else obj), changed
+    if isinstance(obj, str):
+        # Double-encoded reasoning: only attempt json.loads on string leaves that actually
+        # look like a JSON container ({...} or [...]) with at least one quoted token, avoiding
+        # thousands of JSONDecodeError exceptions on ordinary string leaves.
+        stripped_str = obj.strip()
+        if (
+            len(stripped_str) >= 2
+            and (
+                (stripped_str[0] == "{" and stripped_str[-1] == "}")
+                or (stripped_str[0] == "[" and stripped_str[-1] == "]")
+            )
+            and '"' in stripped_str
+        ):
+            try:
+                inner = json.loads(stripped_str)
+            except (json.JSONDecodeError, ValueError, RecursionError):
+                return obj, False
+            if isinstance(inner, (dict, list)):
+                cleaned_inner, inner_changed = _drop_reasoning_keys_tracked(inner)
+                if inner_changed:
+                    return json.dumps(cleaned_inner), True
+        return obj, False
+    return obj, False
+
+
 def _drop_reasoning_keys(obj: Any) -> Any:
     """Recursively drop reasoning-ish keys from a parsed-JSON structure.
 
@@ -122,29 +196,44 @@ def _drop_reasoning_keys(obj: Any) -> Any:
     Vendor-namespaced (``claude.thinking`` etc.) and XML-tag reasoning are handled by
     the regex pass — this covers the generic JSON ``"reasoning"`` field of any value shape.
     """
-    if isinstance(obj, dict):
-        return {
-            k: _drop_reasoning_keys(v)
-            for k, v in obj.items()
-            if not (isinstance(k, str) and k.lower() in _REASONING_KEYS)
-        }
-    if isinstance(obj, list):
-        return [_drop_reasoning_keys(v) for v in obj]
-    if isinstance(obj, str):
-        # Double-encoded reasoning: a string value that is itself JSON (a dict/list) may hide a
-        # reasoning key (e.g. a tool result whose body is stringified JSON). Re-parse, clean, and
-        # re-encode ONLY if something changed — a legitimate non-reasoning string is returned
-        # byte-for-byte unchanged.
-        try:
-            inner = json.loads(obj)
-        except (json.JSONDecodeError, ValueError, RecursionError):
-            return obj
-        if isinstance(inner, (dict, list)):
-            cleaned_inner = _drop_reasoning_keys(inner)
-            if cleaned_inner != inner:
-                return json.dumps(cleaned_inner)
-        return obj
-    return obj
+    cleaned, _ = _drop_reasoning_keys_tracked(obj)
+    return cleaned
+
+
+def _strip_xml_tag_linear(text: str, tag: str) -> tuple[str, int]:
+    """Strip all closed ``<tag ...>...</tag>`` blocks in strictly O(n) time.
+
+    Unclosed openers (e.g. repeated ``<thinking>`` without ``</thinking>``) or attributes
+    without a closing ``>`` bail out via C-level substring checks and ``rfind`` bounds
+    instead of triggering quadratic regex backtracking.
+    """
+    open_prefix = f"<{tag}"
+    close_prefix = f"</{tag}"
+    if open_prefix not in text or close_prefix not in text:
+        return text, 0
+    last_close_pos = text.rfind(close_prefix)
+    last_gt = text.rfind(">", 0, last_close_pos)
+    if last_gt == -1:
+        return text, 0
+    open_re = _XML_OPEN_EXACT[tag]
+    close_re = _XML_CLOSE_EXACT[tag]
+    out: list[str] = []
+    pos = 0
+    count = 0
+    while pos < last_close_pos:
+        m_open = open_re.search(text, pos, last_gt + 1)
+        if m_open is None:
+            break
+        m_close = close_re.search(text, m_open.end())
+        if m_close is None:
+            break
+        out.append(text[pos : m_open.start()])
+        pos = m_close.end()
+        count += 1
+    if count == 0:
+        return text, 0
+    out.append(text[pos:])
+    return "".join(out), count
 
 
 @dataclass(frozen=True)
@@ -187,41 +276,56 @@ def strip_reasoning(content: str, *, verify: bool = True) -> StripResult:
     Raises:
         StripVerificationError: If verify=True and patterns survive stripping.
     """
-    pre_hash = _sha256(content)
-    pre_len = len(content.encode())
+    pre_bytes = content.encode()
+    pre_hash = hashlib.sha256(pre_bytes).hexdigest()
+    pre_len = len(pre_bytes)
 
     stripped = content
     patterns_matched = 0
 
-    # JSON-aware pass first: if the whole artifact parses as JSON, recursively drop
-    # reasoning-ish keys of ANY value shape (bare string, nested object, alternate
-    # subfields) and re-serialize. This is exhaustive where the narrow regex shapes
-    # below are not, and — unlike a greedy [^}]* regex — never corrupts escaped quotes
-    # or sibling keys (CORE-A-004). Non-JSON / embedded text falls through to the regex
-    # pass; the JSON "reasoning" verification pattern is the final backstop.
-    try:
-        parsed = json.loads(stripped)
-    except (json.JSONDecodeError, ValueError, RecursionError):
-        # Unparseable — including pathologically deep nesting, whose RecursionError is NOT a
-        # ValueError. Fall through to the regex pass; the verification backstop still refuses if
-        # a reasoning field survives, so a deep-nesting input can never crash the Lock 2 gate.
-        parsed = None
-    if parsed is not None:
+    # JSON-aware pass first: only attempt json.loads when the artifact starts with a JSON
+    # container or string opener ({, [, "), skipping parse overhead on plain code/text.
+    # Recursively drop reasoning-ish keys of ANY value shape (bare string, nested object,
+    # alternate subfields) and re-serialize only if a key was actually removed (CORE-A-004).
+    lead = stripped.lstrip()
+    if lead and lead[0] in '{["':
         try:
-            cleaned = _drop_reasoning_keys(parsed)
-        except RecursionError:
-            cleaned = parsed  # too deep to clean structurally; regex + verify backstop apply
-        if cleaned != parsed:
-            patterns_matched += 1
-            stripped = json.dumps(cleaned)
+            parsed = json.loads(stripped)
+        except (json.JSONDecodeError, ValueError, RecursionError):
+            # Unparseable — including pathologically deep nesting, whose RecursionError is NOT a
+            # ValueError. Fall through to the regex pass; the verification backstop still refuses
+            # if a reasoning field survives, so a deep-nesting input can never crash Lock 2.
+            parsed = None
+        if parsed is not None:
+            try:
+                cleaned, changed = _drop_reasoning_keys_tracked(parsed)
+            except RecursionError:
+                cleaned, changed = parsed, False
+            if changed:
+                patterns_matched += 1
+                stripped = json.dumps(cleaned)
 
-    for pattern in _PATTERNS:
-        new_content, count = pattern.subn("", stripped)
-        patterns_matched += count
-        stripped = new_content
+    if tuple(_PATTERNS) == _DEFAULT_PATTERNS:
+        if "<" in stripped and "</" in stripped:
+            for tag in _REASONING_TAGS:
+                stripped, count = _strip_xml_tag_linear(stripped, tag)
+                patterns_matched += count
+        if '"' in stripped and "." in stripped:
+            stripped, count = _COMBINED_VENDOR_STRIP.subn("", stripped)
+            patterns_matched += count
+    else:
+        for pattern in _PATTERNS:
+            new_content, count = pattern.subn("", stripped)
+            patterns_matched += count
+            stripped = new_content
 
-    post_hash = _sha256(stripped)
-    post_len = len(stripped.encode())
+    if stripped == content:
+        post_hash = pre_hash
+        post_len = pre_len
+    else:
+        post_bytes = stripped.encode()
+        post_hash = hashlib.sha256(post_bytes).hexdigest()
+        post_len = len(post_bytes)
 
     if verify:
         _verify_strip(stripped)
@@ -240,9 +344,26 @@ def _verify_strip(content: str) -> None:
 
     Raises StripVerificationError if any pattern is found.
     """
+    has_xml_candidate = False
+    last_gt = -1
+    if "<" in content and ">" in content:
+        last_gt = content.rfind(">")
+        has_xml_candidate = _COMBINED_VERIFY_XML.search(content, 0, last_gt + 1) is not None
+
+    has_json_candidate = (
+        '"' in content and _COMBINED_VERIFY_JSON.search(content) is not None
+    )
+
+    if not has_xml_candidate and not has_json_candidate:
+        return
+
     survivors = []
-    for pattern in _VERIFICATION_PATTERNS:
-        if pattern.search(content):
+    xml_count = len(_REASONING_TAGS)
+    for idx, pattern in enumerate(_VERIFICATION_PATTERNS):
+        if idx < xml_count:
+            if has_xml_candidate and pattern.search(content, 0, last_gt + 1):
+                survivors.append(pattern.pattern)
+        elif has_json_candidate and pattern.search(content):
             survivors.append(pattern.pattern)
 
     if survivors:

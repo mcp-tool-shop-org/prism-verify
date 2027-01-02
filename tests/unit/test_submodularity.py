@@ -140,6 +140,30 @@ class TestComputePairwiseRho:
         assert sub.passed is True
         assert all(v == 0.0 for v in sub.pairwise_rho.values())
 
+    def test_duplicate_lens_names_raise_value_error(self):
+        """Duplicate lens names must not silently overwrite and bypass Lock 4."""
+        findings = [("f.py", 1, "bug")]
+        results = [
+            self._make_result("L1", findings),
+            self._make_result("L1", findings),
+        ]
+        with pytest.raises(ValueError, match="Duplicate lens name"):
+            compute_pairwise_rho(results)
+
+    def test_pair_keys_and_thresholds_are_order_invariant(self):
+        """Reordering lens inputs produces identical canonical keys and matches overrides."""
+        r1 = self._make_result("L1", [("f.py", 1, "a")])
+        r2 = self._make_result("L2", [("f.py", 1, "a"), ("f.py", 2, "b")])
+        r3 = self._make_result("L3", [("other.py", 99, "z")])
+
+        forward = compute_pairwise_rho([r1, r2, r3], thresholds={"L1,L2": 0.6})
+        reversed_order = compute_pairwise_rho([r3, r2, r1], thresholds={"L2,L1": 0.6})
+
+        assert list(forward.pairwise_rho.items()) == list(reversed_order.pairwise_rho.items())
+        assert list(forward.pairwise_rho.keys()) == ["L1,L2", "L1,L3", "L2,L3"]
+        assert forward.passed is True
+        assert reversed_order.passed is True
+
 
 class TestRhoMaxDefaultConstant:
     """EVS-B-005: the runtime LENS_COLLAPSE threshold is ONE canonical, exported constant."""

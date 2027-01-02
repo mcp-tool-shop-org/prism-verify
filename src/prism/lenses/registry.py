@@ -40,12 +40,16 @@ def resolve_lenses(names: list[str] | str) -> list[Lens]:
             raise ValueError("No lenses registered")
         return lenses
 
-    resolved = []
+    resolved: list[Lens] = []
+    seen: set[str] = set()
     for name in names:
+        if name in seen:
+            continue
         lens = get_lens(name)
         if lens is None:
             available = list(_REGISTRY.keys())
             raise ValueError(f"Unknown lens '{name}'. Available: {available}")
+        seen.add(name)
         resolved.append(lens)
 
     return resolved

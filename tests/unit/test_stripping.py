@@ -292,3 +292,80 @@ class TestStripHardeningRegression:
         assert result.content == content
         assert result.patterns_matched == 0
         assert result.bytes_removed == 0
+
+
+class TestStripLinearPerformanceAndFastPaths:
+    """Regression guards for O(n) stripping without quadratic backtracking or redundant parses."""
+
+    def test_unclosed_thinking_tags_do_not_backtrack_quadratically(self):
+        import time
+
+        payload = "<thinking>" * 7000
+        start = time.perf_counter()
+        with pytest.raises(StripVerificationError):
+            strip_reasoning(payload, verify=True)
+        assert time.perf_counter() - start < 0.5
+
+        start = time.perf_counter()
+        res = strip_reasoning(payload, verify=False)
+        assert time.perf_counter() - start < 0.5
+        assert res.patterns_matched == 0
+
+    def test_unclosed_attr_tags_without_gt_do_not_backtrack(self):
+        import time
+
+        payload = "<thinking " * 7000
+        start = time.perf_counter()
+        res = strip_reasoning(payload, verify=True)
+        assert time.perf_counter() - start < 0.5
+        assert res.content == payload
+
+    def test_unclosed_attr_tag_before_close_tag_without_gt(self):
+        payload = "<thinking " * 100 + "</thinking>"
+        with pytest.raises(StripVerificationError):
+            strip_reasoning(payload, verify=True)
+        res = strip_reasoning(payload, verify=False)
+        assert res.content == payload
+        assert res.patterns_matched == 0
+
+    def test_unrelated_gt_and_mismatched_close_tag_leave_content_intact(self):
+        # Exercises m_open is None (has <thinking, </thinking, and earlier >)
+        s1 = "<other>ok</other><thinking bad</thinking>"
+        with pytest.raises(StripVerificationError):
+            strip_reasoning(s1, verify=True)
+        assert strip_reasoning(s1, verify=False).content == s1
+        # Exercises m_close is None (close prefix </thinkingfoo> is not </thinking>)
+        s2 = "<thinking>ok</thinkingfoo>"
+        with pytest.raises(StripVerificationError):
+            strip_reasoning(s2, verify=True)
+        assert strip_reasoning(s2, verify=False).content == s2
+
+    def test_json_string_leaves_skip_redundant_json_loads(self, monkeypatch):
+        import prism.core.stripping as stripping
+
+        real_loads = json.loads
+        calls = 0
+
+        def counting_loads(s, *args, **kwargs):
+            nonlocal calls
+            calls += 1
+            return real_loads(s, *args, **kwargs)
+
+        monkeypatch.setattr(stripping.json, "loads", counting_loads)
+        payload = json.dumps({"items": [f"plain value {i}" for i in range(200)]})
+        result = strip_reasoning(payload)
+        assert result.content == payload
+        assert calls == 1  # only the top-level JSON document was parsed, not 200 string leaves
+
+    def test_double_encoded_invalid_and_clean_json_strings_pass_through(self):
+        from prism.core.stripping import _drop_reasoning_keys
+
+        # Looks like a JSON object with quotes, but invalid JSON -> returned untouched.
+        invalid_inner = '{"not": valid}'
+        clean_inner = '{"answer": 1}'
+        doc = {"bad": invalid_inner, "ok": clean_inner, "nums": [1, 2, 3]}
+        assert _drop_reasoning_keys(doc) == doc
+
+    def test_embedded_json_reasoning_in_non_json_text_triggers_verify_error(self):
+        with pytest.raises(StripVerificationError):
+            strip_reasoning('prose prefix {"reasoning": "leaked"} trailing prose', verify=True)
