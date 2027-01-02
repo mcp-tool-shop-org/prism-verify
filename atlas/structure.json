@@ -4855,12 +4855,37 @@
               "line": 101
             },
             {
+              "in": "complete",
+              "kind": "raise",
+              "line": 114
+            },
+            {
+              "in": "complete",
+              "kind": "raise",
+              "line": 120
+            },
+            {
+              "in": "complete",
+              "kind": "raise",
+              "line": 131
+            },
+            {
+              "in": "complete",
+              "kind": "raise",
+              "line": 143
+            },
+            {
+              "in": "complete",
+              "kind": "raise",
+              "line": 154
+            },
+            {
               "in": "health_check",
               "kind": "except",
-              "line": 130
+              "line": 177
             }
           ],
-          "hash": "c7b8487b822d78dcc44c3f2f2b73b71c218d5088f7f5b0c4485b77c476a6152a",
+          "hash": "af9f58f0e968f025cd09d1c1c025dc6791ab1ae8642cfed2b2fc966813cd9bbb",
           "importsFiles": [
             "src/prism/core/types.py",
             "src/prism/providers/base.py"
@@ -4932,12 +4957,37 @@
               "line": 105
             },
             {
+              "in": "complete",
+              "kind": "raise",
+              "line": 121
+            },
+            {
+              "in": "complete",
+              "kind": "raise",
+              "line": 127
+            },
+            {
+              "in": "complete",
+              "kind": "raise",
+              "line": 141
+            },
+            {
+              "in": "complete",
+              "kind": "raise",
+              "line": 153
+            },
+            {
+              "in": "complete",
+              "kind": "raise",
+              "line": 164
+            },
+            {
               "in": "health_check",
               "kind": "except",
-              "line": 140
+              "line": 185
             }
           ],
-          "hash": "6b94568ce629d0f96e3fdc86c0ee02764aab60d4d6a7cf1963d02006e7c58634",
+          "hash": "ccec8de6050170dbedcb166efea4bf308b91e6119689f4c8083e2bbfef20d96e",
           "importsFiles": [
             "src/prism/core/types.py",
             "src/prism/providers/base.py"
@@ -4953,25 +5003,35 @@
             {
               "in": "complete",
               "kind": "except",
-              "line": 155
+              "line": 154
             },
             {
               "in": "complete",
               "kind": "raise",
-              "line": 160
+              "line": 159
             },
             {
               "in": "complete",
               "kind": "raise",
-              "line": 170
+              "line": 167
+            },
+            {
+              "in": "complete",
+              "kind": "raise",
+              "line": 183
+            },
+            {
+              "in": "complete",
+              "kind": "raise",
+              "line": 193
             },
             {
               "in": "health_check",
               "kind": "except",
-              "line": 179
+              "line": 204
             }
           ],
-          "hash": "d3ba60e1cb06b43940bd23d8a0bdb6a7adcb827a8b6289279e0bc8a5a771cafc",
+          "hash": "575e95502546415fdaa0c16ff65a2d1165c145786baafc8a904c6fefff1dfd6e",
           "importsFiles": [
             "src/prism/core/types.py",
             "src/prism/providers/base.py"
@@ -5098,10 +5158,10 @@
             {
               "in": "health_check",
               "kind": "except",
-              "line": 158
+              "line": 159
             }
           ],
-          "hash": "9751e940b68c5c813870e2c6c488d8a94101ebc3c45ca2a6b36effddcb200ec2",
+          "hash": "4b7c241054c9a9e38bb8b3e0d9f322e464114d2597345ac6c22fe4ae5c75104b",
           "importsFiles": [
             "src/prism/core/types.py",
             "src/prism/providers/base.py"
@@ -5176,10 +5236,10 @@
             {
               "in": "health_check",
               "kind": "except",
-              "line": 230
+              "line": 231
             }
           ],
-          "hash": "ca89b97f378760a271bee75f173e6738adf03fa77c83275b8b3ec3460cdcf022",
+          "hash": "8e0ddd79c41fc9693f254e09ba8169b834820474553f361f3544065765ee29e3",
           "importsFiles": [
             "src/prism/core/types.py",
             "src/prism/providers/base.py"
@@ -5195,25 +5255,35 @@
             {
               "in": "complete",
               "kind": "except",
-              "line": 170
+              "line": 169
             },
             {
               "in": "complete",
               "kind": "raise",
-              "line": 175
+              "line": 174
             },
             {
               "in": "complete",
               "kind": "raise",
-              "line": 185
+              "line": 182
+            },
+            {
+              "in": "complete",
+              "kind": "raise",
+              "line": 198
+            },
+            {
+              "in": "complete",
+              "kind": "raise",
+              "line": 208
             },
             {
               "in": "health_check",
               "kind": "except",
-              "line": 194
+              "line": 219
             }
           ],
-          "hash": "65e2229654423d2565c08cb78c524f4c1b48969911c1e1f27a562d1fcc5a75c7",
+          "hash": "e86cc1c547a72bc999fa8eaaca366597d0a0e65702dad3261f82cfae7049d71b",
           "importsFiles": [
             "src/prism/core/types.py",
             "src/prism/providers/base.py"
@@ -7793,21 +7863,26 @@
           "exports": [
             "test_failed_call_logs_warning_with_provider_model_status",
             "test_google_sends_key_in_header_not_url",
+            "test_malformed_or_null_json_raises_provider_error",
             "test_no_warning_logged_on_success",
             "test_non_json_200_body_maps_to_provider_error",
+            "test_null_or_non_dict_usage_does_not_crash",
             "test_ollama_default_model_is_non_thinking",
             "test_ollama_sends_format_json_and_disables_thinking",
             "test_openai_includes_temperature_for_non_reasoning_model",
             "test_openai_uses_max_completion_tokens_and_omits_temperature_for_reasoning",
             "test_read_timeout_maps_to_retryable_provider_error"
           ],
-          "hash": "c04f4c388e7b07d13a73c8d28297915652214bc7fa8e67a80d7db6f4dcd5f2d7",
+          "hash": "956e7af038a31605d191c94ccec9d25605e8ebe7485e36318841f3120baf22c3",
           "importsFiles": [
             "src/prism/providers/anthropic.py",
             "src/prism/providers/base.py",
             "src/prism/providers/google.py",
+            "src/prism/providers/local_verifier.py",
             "src/prism/providers/ollama.py",
-            "src/prism/providers/openai.py"
+            "src/prism/providers/openai.py",
+            "src/prism/providers/openrouter.py",
+            "src/prism/providers/sycophancy.py"
           ],
           "path": "tests/unit/test_providers.py",
           "pytestStyle": true,
@@ -9653,7 +9728,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "3e08ef90f20466b293c3b2372aa0ac5d7ed5d190",
+    "commit": "a3c9f91ae4609347abe7024867ac1dabe6552ac6",
     "tracked": 373
   },
   "landings": [

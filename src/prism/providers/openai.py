@@ -140,7 +140,8 @@ class OpenAIProvider(ModelProvider):
                 _NAME, model_id, err, latency_ms=latency_ms, status=response.status_code
             )
             raise err
-        usage = data.get("usage", {}) if isinstance(data, dict) else {}
+        raw_usage = data.get("usage") if isinstance(data, dict) else None
+        usage = raw_usage if isinstance(raw_usage, dict) else {}
 
         log_provider_success(_NAME, model_id, latency_ms=latency_ms)
         return CompletionResponse(

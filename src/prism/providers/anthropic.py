@@ -103,15 +103,62 @@ class AnthropicProvider(ModelProvider):
                 retryable=True,
             ) from e
 
-        log_provider_success(_NAME, model_id, latency_ms=latency_ms)
+        if not isinstance(data, dict):
+            err = ProviderError(
+                "Anthropic returned a malformed response (expected JSON object)",
+                retryable=False,
+            )
+            log_provider_failure(
+                _NAME, model_id, err, latency_ms=latency_ms, status=response.status_code
+            )
+            raise err
+        if data.get("error"):
+            err = ProviderError(f"Anthropic API error: {data['error']}", retryable=False)
+            log_provider_failure(
+                _NAME, model_id, err, latency_ms=latency_ms, status=response.status_code
+            )
+            raise err
 
-        content = ""
-        for block in data.get("content", []):
+        raw_blocks = data.get("content")
+        if not isinstance(raw_blocks, list):
+            err = ProviderError(
+                "Anthropic returned a malformed response (missing or non-list content)",
+                retryable=False,
+            )
+            log_provider_failure(
+                _NAME, model_id, err, latency_ms=latency_ms, status=response.status_code
+            )
+            raise err
+
+        text_parts: list[str] = []
+        for block in raw_blocks:
+            if not isinstance(block, dict):
+                err = ProviderError(
+                    "Anthropic returned a malformed response (non-object content block)",
+                    retryable=False,
+                )
+                log_provider_failure(
+                    _NAME, model_id, err, latency_ms=latency_ms, status=response.status_code
+                )
+                raise err
             if block.get("type") == "text":
-                content += block.get("text", "")
+                text = block.get("text")
+                if not isinstance(text, str):
+                    err = ProviderError(
+                        "Anthropic returned a malformed response (non-string text block)",
+                        retryable=False,
+                    )
+                    log_provider_failure(
+                        _NAME, model_id, err, latency_ms=latency_ms, status=response.status_code
+                    )
+                    raise err
+                text_parts.append(text)
+        content = "".join(text_parts)
 
-        usage = data.get("usage", {})
+        raw_usage = data.get("usage")
+        usage = raw_usage if isinstance(raw_usage, dict) else {}
 
+        log_provider_success(_NAME, model_id, latency_ms=latency_ms)
         return CompletionResponse(
             content=content,
             model_id=model_id,

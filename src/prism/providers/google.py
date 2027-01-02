@@ -107,21 +107,66 @@ class GoogleProvider(ModelProvider):
                 retryable=True,
             ) from e
 
-        # Extract text from Gemini response. Guard the shape: a non-dict body, a
-        # missing/empty `candidates`, or a non-dict first element must not raise
-        # IndexError/AttributeError out of complete().
-        candidates = data.get("candidates") if isinstance(data, dict) else None
-        first = candidates[0] if isinstance(candidates, list) and candidates else None
-        content = ""
-        if isinstance(first, dict):
-            inner = first.get("content")
-            parts = inner.get("parts", []) if isinstance(inner, dict) else []
-            if isinstance(parts, list):
-                content = "".join(
-                    p.get("text", "") for p in parts if isinstance(p, dict)
-                )
+        # Extract text from Gemini response. Guard the full shape so null or malformed
+        # JSON fields raise structured ProviderError for circuit-breaker failover instead
+        # of leaking AttributeError/TypeError or silently returning empty content.
+        if not isinstance(data, dict):
+            err = ProviderError(
+                "Gemini returned a malformed response (expected JSON object)",
+                retryable=False,
+            )
+            log_provider_failure(
+                _NAME, model_id, err, latency_ms=latency_ms, status=response.status_code
+            )
+            raise err
+        if data.get("error"):
+            err = ProviderError(f"Gemini API error: {data['error']}", retryable=False)
+            log_provider_failure(
+                _NAME, model_id, err, latency_ms=latency_ms, status=response.status_code
+            )
+            raise err
 
-        usage = data.get("usageMetadata", {}) if isinstance(data, dict) else {}
+        candidates = data.get("candidates")
+        first = candidates[0] if isinstance(candidates, list) and candidates else None
+        inner = first.get("content") if isinstance(first, dict) else None
+        parts = inner.get("parts") if isinstance(inner, dict) else None
+        if not isinstance(parts, list):
+            err = ProviderError(
+                "Gemini returned a malformed response (missing candidates[0].content.parts)",
+                retryable=False,
+            )
+            log_provider_failure(
+                _NAME, model_id, err, latency_ms=latency_ms, status=response.status_code
+            )
+            raise err
+
+        text_parts: list[str] = []
+        for p in parts:
+            if not isinstance(p, dict):
+                err = ProviderError(
+                    "Gemini returned a malformed response (non-object content part)",
+                    retryable=False,
+                )
+                log_provider_failure(
+                    _NAME, model_id, err, latency_ms=latency_ms, status=response.status_code
+                )
+                raise err
+            if "text" in p:
+                text = p["text"]
+                if not isinstance(text, str):
+                    err = ProviderError(
+                        "Gemini returned a malformed response (non-string part text)",
+                        retryable=False,
+                    )
+                    log_provider_failure(
+                        _NAME, model_id, err, latency_ms=latency_ms, status=response.status_code
+                    )
+                    raise err
+                text_parts.append(text)
+        content = "".join(text_parts)
+
+        raw_usage = data.get("usageMetadata")
+        usage = raw_usage if isinstance(raw_usage, dict) else {}
 
         log_provider_success(_NAME, model_id, latency_ms=latency_ms)
         return CompletionResponse(

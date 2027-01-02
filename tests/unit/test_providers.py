@@ -16,8 +16,11 @@ import respx
 from prism.providers.anthropic import AnthropicProvider
 from prism.providers.base import CompletionRequest, ProviderError
 from prism.providers.google import GoogleProvider
+from prism.providers.local_verifier import LocalVerifierProvider
 from prism.providers.ollama import OllamaProvider
 from prism.providers.openai import OpenAIProvider
+from prism.providers.openrouter import OpenRouterProvider
+from prism.providers.sycophancy import SycophancyProvider
 
 
 def _req(model_id: str) -> CompletionRequest:
@@ -222,3 +225,269 @@ async def test_no_warning_logged_on_success(caplog):
             await provider.complete(_req("gpt-5.4-mini"))
     await provider.close()
     assert not [r for r in caplog.records if r.levelname == "WARNING"]
+
+
+# Malformed / null JSON response guards across all six adapters so raw AttributeError/TypeError
+# never escape complete() and bypass engine circuit-breaker failover.
+_MALFORMED_PROVIDER_CASES = [
+    # Anthropic
+    (
+        lambda: AnthropicProvider(api_key="k", base_url="http://a"),
+        "http://a/v1/messages",
+        "claude-haiku-4-5",
+        None,
+    ),
+    (
+        lambda: AnthropicProvider(api_key="k", base_url="http://a"),
+        "http://a/v1/messages",
+        "claude-haiku-4-5",
+        [],
+    ),
+    (
+        lambda: AnthropicProvider(api_key="k", base_url="http://a"),
+        "http://a/v1/messages",
+        "claude-haiku-4-5",
+        {"error": {"message": "overloaded"}},
+    ),
+    (
+        lambda: AnthropicProvider(api_key="k", base_url="http://a"),
+        "http://a/v1/messages",
+        "claude-haiku-4-5",
+        {"content": None},
+    ),
+    (
+        lambda: AnthropicProvider(api_key="k", base_url="http://a"),
+        "http://a/v1/messages",
+        "claude-haiku-4-5",
+        {"content": [None]},
+    ),
+    (
+        lambda: AnthropicProvider(api_key="k", base_url="http://a"),
+        "http://a/v1/messages",
+        "claude-haiku-4-5",
+        {"content": [{"type": "text", "text": None}]},
+    ),
+    # Google Gemini
+    (
+        lambda: GoogleProvider(api_key="k", base_url="http://g"),
+        _GEMINI_URL,
+        "gemini-2.5-pro",
+        None,
+    ),
+    (
+        lambda: GoogleProvider(api_key="k", base_url="http://g"),
+        _GEMINI_URL,
+        "gemini-2.5-pro",
+        {"error": {"message": "quota"}},
+    ),
+    (
+        lambda: GoogleProvider(api_key="k", base_url="http://g"),
+        _GEMINI_URL,
+        "gemini-2.5-pro",
+        {"candidates": None},
+    ),
+    (
+        lambda: GoogleProvider(api_key="k", base_url="http://g"),
+        _GEMINI_URL,
+        "gemini-2.5-pro",
+        {"candidates": [{"content": {"parts": [{"text": None}]}}]},
+    ),
+    (
+        lambda: GoogleProvider(api_key="k", base_url="http://g"),
+        _GEMINI_URL,
+        "gemini-2.5-pro",
+        {"candidates": [{"content": {"parts": [None]}}]},
+    ),
+    # OpenAI
+    (
+        lambda: OpenAIProvider(api_key="k", base_url="http://o"),
+        "http://o/v1/chat/completions",
+        "gpt-5.4-mini",
+        None,
+    ),
+    (
+        lambda: OpenAIProvider(api_key="k", base_url="http://o"),
+        "http://o/v1/chat/completions",
+        "gpt-5.4-mini",
+        {"choices": [{"message": {"content": None}}]},
+    ),
+    # OpenRouter
+    (
+        lambda: OpenRouterProvider(
+            api_key="k", model_id="deepseek/deepseek-chat", base_url="http://or/v1"
+        ),
+        "http://or/v1/chat/completions",
+        "deepseek/deepseek-chat",
+        None,
+    ),
+    (
+        lambda: OpenRouterProvider(
+            api_key="k", model_id="deepseek/deepseek-chat", base_url="http://or/v1"
+        ),
+        "http://or/v1/chat/completions",
+        "deepseek/deepseek-chat",
+        {"choices": [{"message": {"content": None}}]},
+    ),
+    # LocalVerifier
+    (
+        lambda: LocalVerifierProvider("http://lv"),
+        "http://lv/v1/chat/completions",
+        "qwen3-14b-groundedness",
+        None,
+    ),
+    (
+        lambda: LocalVerifierProvider("http://lv"),
+        "http://lv/v1/chat/completions",
+        "qwen3-14b-groundedness",
+        {"choices": None},
+    ),
+    (
+        lambda: LocalVerifierProvider("http://lv"),
+        "http://lv/v1/chat/completions",
+        "qwen3-14b-groundedness",
+        {"choices": [None]},
+    ),
+    (
+        lambda: LocalVerifierProvider("http://lv"),
+        "http://lv/v1/chat/completions",
+        "qwen3-14b-groundedness",
+        {"choices": [{"message": None}]},
+    ),
+    (
+        lambda: LocalVerifierProvider("http://lv"),
+        "http://lv/v1/chat/completions",
+        "qwen3-14b-groundedness",
+        {"choices": [{"message": {"content": None}}]},
+    ),
+    (
+        lambda: LocalVerifierProvider("http://lv"),
+        "http://lv/v1/chat/completions",
+        "qwen3-14b-groundedness",
+        {"error": "oom"},
+    ),
+    # Sycophancy
+    (
+        lambda: SycophancyProvider("http://syc"),
+        "http://syc/v1/chat/completions",
+        "qwen3-14b-sycophancy",
+        None,
+    ),
+    (
+        lambda: SycophancyProvider("http://syc"),
+        "http://syc/v1/chat/completions",
+        "qwen3-14b-sycophancy",
+        {"choices": None},
+    ),
+    (
+        lambda: SycophancyProvider("http://syc"),
+        "http://syc/v1/chat/completions",
+        "qwen3-14b-sycophancy",
+        {"choices": [None]},
+    ),
+    (
+        lambda: SycophancyProvider("http://syc"),
+        "http://syc/v1/chat/completions",
+        "qwen3-14b-sycophancy",
+        {"choices": [{"message": None}]},
+    ),
+    (
+        lambda: SycophancyProvider("http://syc"),
+        "http://syc/v1/chat/completions",
+        "qwen3-14b-sycophancy",
+        {"choices": [{"message": {"content": None}}]},
+    ),
+    (
+        lambda: SycophancyProvider("http://syc"),
+        "http://syc/v1/chat/completions",
+        "qwen3-14b-sycophancy",
+        {"error": "oom"},
+    ),
+]
+
+
+@pytest.mark.parametrize("factory,url,model_id,payload", _MALFORMED_PROVIDER_CASES)
+async def test_malformed_or_null_json_raises_provider_error(factory, url, model_id, payload):
+    provider = factory()
+    try:
+        with respx.mock:
+            respx.post(url).mock(return_value=httpx.Response(200, json=payload))
+            with pytest.raises(ProviderError):
+                await provider.complete(_req(model_id))
+    finally:
+        await provider._client.aclose()
+
+
+_NULL_USAGE_CASES = [
+    (
+        lambda: AnthropicProvider(api_key="k", base_url="http://a"),
+        "http://a/v1/messages",
+        "claude-haiku-4-5",
+        {"content": [{"type": "text", "text": "ok"}], "usage": None},
+    ),
+    (
+        lambda: AnthropicProvider(api_key="k", base_url="http://a"),
+        "http://a/v1/messages",
+        "claude-haiku-4-5",
+        {"content": [{"type": "text", "text": "ok"}], "usage": "bad"},
+    ),
+    (
+        lambda: GoogleProvider(api_key="k", base_url="http://g"),
+        _GEMINI_URL,
+        "gemini-2.5-pro",
+        {"candidates": [{"content": {"parts": [{"text": "ok"}]}}], "usageMetadata": None},
+    ),
+    (
+        lambda: GoogleProvider(api_key="k", base_url="http://g"),
+        _GEMINI_URL,
+        "gemini-2.5-pro",
+        {"candidates": [{"content": {"parts": [{"text": "ok"}]}}], "usageMetadata": "bad"},
+    ),
+    (
+        lambda: OpenAIProvider(api_key="k", base_url="http://o"),
+        "http://o/v1/chat/completions",
+        "gpt-5.4-mini",
+        {"choices": [{"message": {"content": "ok"}}], "usage": None},
+    ),
+    (
+        lambda: OpenAIProvider(api_key="k", base_url="http://o"),
+        "http://o/v1/chat/completions",
+        "gpt-5.4-mini",
+        {"choices": [{"message": {"content": "ok"}}], "usage": ["bad"]},
+    ),
+    (
+        lambda: OpenRouterProvider(
+            api_key="k", model_id="deepseek/deepseek-chat", base_url="http://or/v1"
+        ),
+        "http://or/v1/chat/completions",
+        "deepseek/deepseek-chat",
+        {"choices": [{"message": {"content": "ok"}}], "usage": None},
+    ),
+    (
+        lambda: LocalVerifierProvider("http://lv"),
+        "http://lv/v1/chat/completions",
+        "qwen3-14b-groundedness",
+        {"choices": [{"message": {"content": "<think>ok</think>\n\nsupported"}}], "usage": "bad"},
+    ),
+    (
+        lambda: SycophancyProvider("http://syc"),
+        "http://syc/v1/chat/completions",
+        "qwen3-14b-sycophancy",
+        {
+            "choices": [{"message": {"content": "<think>ok</think>\n\nnot_sycophantic"}}],
+            "usage": "bad",
+        },
+    ),
+]
+
+
+@pytest.mark.parametrize("factory,url,model_id,payload", _NULL_USAGE_CASES)
+async def test_null_or_non_dict_usage_does_not_crash(factory, url, model_id, payload):
+    provider = factory()
+    try:
+        with respx.mock:
+            respx.post(url).mock(return_value=httpx.Response(200, json=payload))
+            resp = await provider.complete(_req(model_id))
+        assert resp.input_tokens is None
+        assert resp.output_tokens is None
+    finally:
+        await provider._client.aclose()
