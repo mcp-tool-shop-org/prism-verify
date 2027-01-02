@@ -121,74 +121,33 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 3,
+      "added": 0,
       "assigned": 0,
-      "changed": 15,
+      "changed": 2,
       "moved": 0,
-      "parts": 7,
+      "parts": 2,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "door",
-        "sentence": "CI now also runs site/astro.config.mjs and site/src/.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "site/astro.config.mjs",
-          "site/src/"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "CI now also checks npm/bin/prism.js.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "npm/bin/prism.js"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "prism-mcp (pyproject.toml) is a new command. It runs src/prism/mcp/server.py.",
-        "subjects": [
-          "pyproject.toml",
-          "src/prism/mcp/server.py"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "npm/package.json is now also read by .github/workflows/ci.yml.",
-        "subjects": [
-          "npm/package.json",
-          ".github/workflows/ci.yml"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "pyproject.toml is now also read by .github/workflows/ci.yml.",
-        "subjects": [
-          "pyproject.toml",
-          ".github/workflows/ci.yml"
-        ]
-      },
-      {
         "kind": "counts",
-        "sentence": "3 files added and 15 changed content, across 7 parts.",
+        "sentence": "Nothing structural changed since 2027-01-02; 2 files changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "712aa0009d41ffe556930998e3342e003b5fe533",
-      "generatedAt": "2027-01-02T05:47:19.459Z"
+      "commit": "c51be211bf2e2549aceb15b3fcb600b2ecc02291",
+      "generatedAt": "2027-01-02T07:50:12.424Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [],
   "changesTogetherNote": [
-    "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
+    "Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "c51be211bf2e2549aceb15b3fcb600b2ecc02291",
+  "commit": "3e08ef90f20466b293c3b2372aa0ac5d7ed5d190",
   "defaultBranch": "main",
   "derived": "19 parts, mostly Python (209 files), JavaScript (6), Astro (3), CSS (2) and TypeScript (2). Work enters through 7 doors; the busiest is CI, which reaches 13 parts. It publishes to PyPI and @mcptoolshop/prism-verify to npm. It deploys a site to GitHub Pages. People run prism and prism-mcp.",
   "doors": [
@@ -757,7 +716,7 @@
       ]
     }
   ],
-  "generatedAt": "2027-01-02T07:50:12.424Z",
+  "generatedAt": "2027-01-02T12:51:19.109Z",
   "limits": [
     "2 import sites name a path outside this repository, so what they load is not followed.",
     "3 writes and 5 reads use paths built at run time and are not named here.",
@@ -765,7 +724,7 @@
     "18 writes and 30 reads go to a path their caller passes, not to this repository.",
     "1 read goes to the directory the command is run in (eval/), not to this repository.",
     "There is a Dockerfile at eval/docker/labeler.Dockerfile that a workflow builds and none pushes; what ships from it goes from outside this repository, and is not on this page.",
-    "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."
+    "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
   "mainDoor": ".github/workflows/ci.yml",
   "partLabels": {

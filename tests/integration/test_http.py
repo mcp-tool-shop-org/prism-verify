@@ -643,14 +643,14 @@ class TestHealthzBreakerState:
 
 
 class TestDeadLetterInspection:
-    """SVC-B-004: dead-letters are WARN-logged with ops context + inspectable on /healthz."""
+    """SVC-B-004: dead-letters are WARN-logged with ops context; /healthz exposes only counts."""
 
-    def test_dead_letter_logs_warning_with_target_host_and_is_inspectable(self, store, caplog):
+    def test_dead_letter_logs_warning_with_target_host_and_counts_on_healthz(self, store, caplog):
         import logging
 
         # A delivery that fails permanently (sender returns 404 -> fast-fail, no backoff sleeps)
-        # must WARN-log with the target host + attempt count + last status, and surface a bounded
-        # summary on /healthz an operator can inspect (the ring is wiped on restart, hence logged).
+        # must WARN-log with the target host + attempt count + last status, while unauthenticated
+        # /healthz exposes only the aggregate dead_letters count (no hostnames or receipt IDs).
         async def failing_sender(_url, _headers, _body):
             return 404  # 4xx is a permanent client error in deliver() -> dead-letter, no retries
 
@@ -671,15 +671,77 @@ class TestDeadLetterInspection:
                 assert resp.status_code == 202
             # The dead-letter populates the SAME app's ring during lifespan drain (block exit), so
             # query /healthz on that app afterward (healthz reads no store handle, only the ring).
-            health = TestClient(app).get("/healthz").json()
+            health_resp = TestClient(app).get("/healthz")
+            health = health_resp.json()
         # WARN log carries the webhook target host (NOT the full URL/secret) + attempt context.
         warn = [r for r in caplog.records if r.levelno == logging.WARNING]
         assert any("hooks.example" in r.getMessage() for r in warn)
         assert any('"status": 404' in r.getMessage() for r in warn)
-        # /healthz exposes a bounded recent dead-letter summary an operator can inspect.
+        assert all(
+            "signature" not in r.getMessage() and "secret" not in r.getMessage() for r in warn
+        )
+        # /healthz exposes only the aggregate counter, never per-delivery dead-letter details.
         assert health["dead_letters"] >= 1
-        recent = health["recent_dead_letters"]
-        assert isinstance(recent, list) and recent
-        assert recent[-1]["host"] == "hooks.example"
-        # No secret / signature material leaks into the summary.
-        assert all("signature" not in entry and "secret" not in entry for entry in recent)
+        assert "recent_dead_letters" not in health
+        assert "hooks.example" not in health_resp.text
+
+    def test_unauthenticated_healthz_never_exposes_webhook_hosts_receipt_ids_or_errors(self, store):
+        # Security regression (1b310754): on an authenticated app, an unauthenticated /healthz poll
+        # must never disclose customer webhook hostnames, receipt IDs, or internal delivery errors.
+        key, key_hash = generate_api_key()
+        issued_receipt_ids: list[str] = []
+
+        class DeterministicEngine(FakeEngine):
+            async def verify(self, _request: Any) -> VerifyResponse | VerifyError:
+                if _request.artifact.content == "trigger-error":
+                    return VerifyError(
+                        reason=RefusalReason.VERIFIER_UNAVAILABLE,
+                        detail="internal upstream circuit failure",
+                        retryable=True,
+                    )
+                res = await super().verify(_request)
+                if isinstance(res, VerifyResponse):
+                    issued_receipt_ids.append(res.receipt.id)
+                return res
+
+        async def failing_sender(_url, _headers, _body):
+            return 404
+
+        app = create_app(
+            engine=DeterministicEngine(store, verdict="escalate"),
+            store=store,
+            authenticator=Authenticator({key_hash}),
+            webhook_secret=b"wh",
+            webhook_sender=failing_sender,
+            webhook_resolver=lambda _h, _p: ["93.184.216.34"],
+        )
+        auth_headers = {"Authorization": f"Bearer {key}", "Prefer": "respond-async"}
+        with TestClient(app) as client:
+            r1 = client.post(
+                "/verify",
+                json={**VERIFY_BODY, "webhook": "https://customer-secret.example/hook"},
+                headers=auth_headers,
+            )
+            assert r1.status_code == 202
+            r2 = client.post(
+                "/verify",
+                json={
+                    **VERIFY_BODY,
+                    "artifact": "trigger-error",
+                    "webhook": "https://internal-refusal.example/hook",
+                },
+                headers=auth_headers,
+            )
+            assert r2.status_code == 202
+
+        assert len(issued_receipt_ids) == 1
+        unauth_resp = TestClient(app).get("/healthz")
+        assert unauth_resp.status_code == 200
+        body = unauth_resp.json()
+        assert body["status"] == "ok"
+        assert body["dead_letters"] == 2
+        assert "recent_dead_letters" not in body
+        assert "customer-secret.example" not in unauth_resp.text
+        assert "internal-refusal.example" not in unauth_resp.text
+        assert issued_receipt_ids[0] not in unauth_resp.text
+        assert "internal upstream circuit failure" not in unauth_resp.text
