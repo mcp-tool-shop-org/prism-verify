@@ -87,7 +87,7 @@ Publishing). No long-lived tokens.
    the tag are permanent. Translations run locally (zero API cost):
 
    ```bash
-   node E:/AI/polyglot-mcp/scripts/translate-all.mjs README.md
+   npx --yes @mcptoolshop/polyglot-mcp translate README.md
    ```
 
    Stage source + translated READMEs together (`git add README.md README.*.md`) in the release

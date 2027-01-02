@@ -8,7 +8,7 @@
   ],
   "breaks": [
     {
-      "doors": 3,
+      "doors": 4,
       "importedBy": [
         "cli",
         "eval-harness",
@@ -26,7 +26,7 @@
       "partLabel": "core"
     },
     {
-      "doors": 3,
+      "doors": 4,
       "importedBy": [
         "cli",
         "core",
@@ -42,7 +42,7 @@
       "partLabel": "providers"
     },
     {
-      "doors": 3,
+      "doors": 4,
       "importedBy": [
         "cli",
         "core",
@@ -57,7 +57,7 @@
       "partLabel": "receipts"
     },
     {
-      "doors": 3,
+      "doors": 4,
       "importedBy": [
         "cli",
         "core",
@@ -71,7 +71,7 @@
       "partLabel": "eval-harness"
     },
     {
-      "doors": 3,
+      "doors": 4,
       "importedBy": [
         "core",
         "fuzz"
@@ -84,7 +84,7 @@
       "partLabel": "lenses"
     },
     {
-      "doors": 3,
+      "doors": 4,
       "importedBy": [
         "cli",
         "fuzz"
@@ -121,55 +121,65 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 2,
+      "added": 3,
       "assigned": 0,
-      "changed": 36,
+      "changed": 15,
       "moved": 0,
-      "parts": 10,
+      "parts": 7,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "door",
-        "sentence": "CI's push trigger now also names `eval/docker/**`.",
+        "sentence": "CI now also runs site/astro.config.mjs and site/src/.",
         "subjects": [
-          ".github/workflows/ci.yml"
+          ".github/workflows/ci.yml",
+          "site/astro.config.mjs",
+          "site/src/"
         ]
       },
       {
         "kind": "door",
-        "sentence": "CI now also runs tests/integration/labeler_smoke.py.",
+        "sentence": "CI now also checks npm/bin/prism.js.",
         "subjects": [
           ".github/workflows/ci.yml",
-          "tests/integration/labeler_smoke.py"
+          "npm/bin/prism.js"
         ]
       },
       {
         "kind": "door",
-        "sentence": "CI now also checks eval/docker/labeler-requirements.txt.",
+        "sentence": "prism-mcp (pyproject.toml) is a new command. It runs src/prism/mcp/server.py.",
         "subjects": [
-          ".github/workflows/ci.yml",
-          "eval/docker/labeler-requirements.txt"
+          "pyproject.toml",
+          "src/prism/mcp/server.py"
         ]
       },
       {
         "kind": "landing",
-        "sentence": "eval/docker/labeler.Dockerfile is now read by .github/workflows/ci.yml.",
+        "sentence": "npm/package.json is now also read by .github/workflows/ci.yml.",
         "subjects": [
-          "eval/docker/labeler.Dockerfile",
+          "npm/package.json",
+          ".github/workflows/ci.yml"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "pyproject.toml is now also read by .github/workflows/ci.yml.",
+        "subjects": [
+          "pyproject.toml",
           ".github/workflows/ci.yml"
         ]
       },
       {
         "kind": "counts",
-        "sentence": "2 files added and 36 changed content, across 10 parts.",
+        "sentence": "3 files added and 15 changed content, across 7 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "2ff7a81415b6dfaf5992fec7d7454c95ed373fdd",
-      "generatedAt": "2026-12-09T04:06:56.327Z"
+      "commit": "712aa0009d41ffe556930998e3342e003b5fe533",
+      "generatedAt": "2027-01-02T05:47:19.459Z"
     },
     "unchanged": false
   },
@@ -178,16 +188,17 @@
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "712aa0009d41ffe556930998e3342e003b5fe533",
+  "commit": "c51be211bf2e2549aceb15b3fcb600b2ecc02291",
   "defaultBranch": "main",
-  "derived": "19 parts, mostly Python (208 files), JavaScript (6), CSS (2), TypeScript (2) and Astro (1). Work enters through 6 doors; the busiest is CI, which reaches 11 parts. It publishes to PyPI and @mcptoolshop/prism-verify to npm. It deploys a site to GitHub Pages. People run prism.",
+  "derived": "19 parts, mostly Python (209 files), JavaScript (6), Astro (3), CSS (2) and TypeScript (2). Work enters through 7 doors; the busiest is CI, which reaches 13 parts. It publishes to PyPI and @mcptoolshop/prism-verify to npm. It deploys a site to GitHub Pages. People run prism and prism-mcp.",
   "doors": [
     {
       "checks": [
         "fuzz/",
+        "npm/bin/prism.js",
         "src/"
       ],
-      "checksCount": 2,
+      "checksCount": 3,
       "checksMore": 0,
       "file": ".github/workflows/ci.yml",
       "id": ".github/workflows/ci.yml",
@@ -229,6 +240,11 @@
           "files": 9
         },
         {
+          "boundary": "npm",
+          "depth": 0,
+          "files": 1
+        },
+        {
           "boundary": "probes",
           "depth": 0,
           "files": 2
@@ -249,15 +265,22 @@
           "files": 7
         },
         {
+          "boundary": "site",
+          "depth": 0,
+          "files": 7
+        },
+        {
           "boundary": "tests",
           "depth": 0,
-          "files": 65
+          "files": 66
         }
       ],
       "runs": [
-        "tests/"
+        "tests/",
+        "site/astro.config.mjs",
+        "site/src/"
       ],
-      "runsCount": 1,
+      "runsCount": 3,
       "runsMore": 0,
       "sends": [
         "uploads coverage to Codecov"
@@ -370,7 +393,7 @@
         {
           "boundary": "site",
           "depth": 0,
-          "files": 5
+          "files": 7
         }
       ],
       "runs": [
@@ -455,7 +478,7 @@
         {
           "boundary": "servers",
           "depth": 1,
-          "files": 5
+          "files": 6
         },
         {
           "boundary": "lenses",
@@ -465,6 +488,57 @@
       ],
       "runs": [
         "src/prism/cli/main.py"
+      ],
+      "runsCount": 1,
+      "runsMore": 0,
+      "sends": [],
+      "stages": [],
+      "triggers": []
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": "pyproject.toml",
+      "id": "pyproject.toml#prism-mcp",
+      "kind": "command",
+      "landings": [],
+      "name": "prism-mcp",
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "servers",
+          "depth": 0,
+          "files": 1
+        },
+        {
+          "boundary": "core",
+          "depth": 1,
+          "files": 13
+        },
+        {
+          "boundary": "receipts",
+          "depth": 1,
+          "files": 2
+        },
+        {
+          "boundary": "eval-harness",
+          "depth": 2,
+          "files": 1
+        },
+        {
+          "boundary": "lenses",
+          "depth": 2,
+          "files": 8
+        },
+        {
+          "boundary": "providers",
+          "depth": 2,
+          "files": 8
+        }
+      ],
+      "runs": [
+        "src/prism/mcp/server.py"
       ],
       "runsCount": 1,
       "runsMore": 0,
@@ -683,12 +757,12 @@
       ]
     }
   ],
-  "generatedAt": "2027-01-02T05:47:19.459Z",
+  "generatedAt": "2027-01-02T07:50:12.424Z",
   "limits": [
     "2 import sites name a path outside this repository, so what they load is not followed.",
     "3 writes and 5 reads use paths built at run time and are not named here.",
     "2 writes go to places this repository does not track, so they are not listed as generated.",
-    "18 writes and 29 reads go to a path their caller passes, not to this repository.",
+    "18 writes and 30 reads go to a path their caller passes, not to this repository.",
     "1 read goes to the directory the command is run in (eval/), not to this repository.",
     "There is a Dockerfile at eval/docker/labeler.Dockerfile that a workflow builds and none pushes; what ships from it goes from outside this repository, and is not on this page.",
     "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."
@@ -723,7 +797,7 @@
   "startHere": [
     "src/prism/cli/main.py"
   ],
-  "startReason": "This path follows prism (a command people run, from pyproject.toml) from its entry, since CI runs only tests and checks.",
+  "startReason": "This path follows prism (a command people run, from pyproject.toml) from its entry, since CI runs only tests, scripts that import no code here and checks.",
   "startStop": {
     "files": [
       "src/prism/core/engine.py",
@@ -733,19 +807,19 @@
   },
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 66,
+  "testFiles": 67,
   "testedBy": {
-    "cli": 7,
-    "core": 55,
+    "cli": 8,
+    "core": 56,
     "eval": 0,
-    "eval-harness": 34,
+    "eval-harness": 35,
     "lenses": 21,
     "npm": 0,
-    "probes": 9,
-    "providers": 28,
-    "receipts": 22,
+    "probes": 10,
+    "providers": 29,
+    "receipts": 23,
     "scripts": 0,
-    "servers": 12,
+    "servers": 13,
     "specialist": 1
   },
   "testedCodeParts": 12,

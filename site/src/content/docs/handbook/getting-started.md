@@ -16,9 +16,24 @@ uv tool install prism-verify        # or: pipx install prism-verify
 # Zero Python — downloads + SHA256-verifies a prebuilt binary:
 npx @mcptoolshop/prism-verify --help
 
-# As a library, with extras:
-pip install "prism-verify[all]"     # [anthropic] [openai] [google] [mcp] [http] [all]
+# As a library, pick only the extras you need:
+#   [anthropic] [openai] [google] [mcp] [http] [nli] [bench]
+# Note: [all] also installs [nli] and [bench] (PyTorch, transformers, datasets).
+pip install "prism-verify[anthropic,openai,google,mcp,http]"
 ```
+
+## Run the MCP server
+
+Install with the `[mcp]` extra and launch the stdio MCP server with either `prism mcp` or `prism-mcp`:
+
+```bash
+pip install "prism-verify[mcp]"
+export PRISM_SIGNING_KEY=~/.prism/signing_key.pem
+prism mcp
+# or: prism-mcp
+```
+
+It exposes the `verify` and `replay` tools over stdio with the same four locks as the CLI and HTTP surfaces.
 
 ## Configure a verifier
 

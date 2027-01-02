@@ -121,36 +121,52 @@ async def _ollama_generate(
     seed: int | None = 0,
     max_tokens: int = 1024,
     timeout_s: float = 120.0,
+    client: httpx.AsyncClient | None = None,
 ) -> str:
     """Default generation backend: plain Ollama /api/chat, NO ``format:json`` (we want raw code)."""
     options: dict[str, Any] = {"temperature": temperature, "num_predict": max_tokens}
     if seed is not None:
         options["seed"] = seed
-    async with httpx.AsyncClient(base_url=base_url, timeout=timeout_s) as client:
-        resp = await client.post(
-            "/api/chat",
-            json={
-                "model": model_id,
-                "messages": [
-                    {"role": "system", "content": system},
-                    {"role": "user", "content": user},
-                ],
-                "stream": False,
-                "think": False,
-                "options": options,
-            },
-        )
+    payload = {
+        "model": model_id,
+        "messages": [
+            {"role": "system", "content": system},
+            {"role": "user", "content": user},
+        ],
+        "stream": False,
+        "think": False,
+        "options": options,
+    }
+    if client is not None:
+        resp = await client.post("/api/chat", json=payload)
         resp.raise_for_status()
         data = resp.json()
+    else:
+        async with httpx.AsyncClient(base_url=base_url, timeout=timeout_s) as owned_client:
+            resp = await owned_client.post("/api/chat", json=payload)
+            resp.raise_for_status()
+            data = resp.json()
     message = data.get("message") if isinstance(data, dict) else None
     content = message.get("content") if isinstance(message, dict) else None
     return content if isinstance(content, str) else ""
 
 
-def _default_generate(*, base_url: str, temperature: float, seed: int | None) -> GenerateFn:
+def _default_generate(
+    *,
+    base_url: str,
+    temperature: float,
+    seed: int | None,
+    client: httpx.AsyncClient | None = None,
+) -> GenerateFn:
     async def gen(model_id: str, system: str, user: str) -> str:
         return await _ollama_generate(
-            model_id, system, user, base_url=base_url, temperature=temperature, seed=seed
+            model_id,
+            system,
+            user,
+            base_url=base_url,
+            temperature=temperature,
+            seed=seed,
+            client=client,
         )
 
     return gen
@@ -280,6 +296,7 @@ async def build_family_corpus(
     contamination_max_run: int = 0,
     perplexity_fn: Callable[[str], float | None] | None = None,
     deconfound: bool = True,
+    max_concurrency: int = 4,
 ) -> dict[str, object]:
     """Generate, execution-label, and materialize a family-provenanced code corpus + its manifest.
 
@@ -304,7 +321,6 @@ async def build_family_corpus(
         from prism.eval._familygen_problems import FRESH_PROBLEMS
 
         problems = FRESH_PROBLEMS
-    gen = generate_fn or _default_generate(base_url=base_url, temperature=temperature, seed=seed)
     refs = contamination_refs or []
 
     # Probe Docker ONCE (only when a problem needs it) and reuse the verdict for every label call —
@@ -336,8 +352,9 @@ async def build_family_corpus(
     problem_of: dict[str, str] = {}  # sample_id -> problem id (the A/B harness's bootstrap cluster)
     overlap_by_sample: dict[str, int] = {}
     perplexity_by_sample: dict[str, float] = {}
-    per_family: dict[str, Counter[str]] = {}
+    per_family: dict[str, Counter[str]] = {f.family: Counter() for f in families}
     clean_gens: dict[str, dict[str, str]] = {}  # {problem_id: {family: clean code}} (deconfounder)
+    first_verified_mutant: dict[str, dict[str, str]] = {}  # {problem_id: {family: buggy mutant}}
 
     def _record_perplexity(sid: str, code: str) -> None:
         if perplexity_fn is not None:
@@ -345,124 +362,218 @@ async def build_family_corpus(
             if value is not None:
                 perplexity_by_sample[sid] = value
 
-    for fam in families:
-        counter = per_family.setdefault(fam.family, Counter())
-        slug = _slug(fam.family)
-        for problem in problems:
-            raw = await _safe_generate(gen, fam.model_id, GEN_SYSTEM, _gen_prompt(problem))
-            code = _extract_code(raw)
-            if not code.strip():
-                counter["empty"] += 1
-                continue
+    sem = asyncio.Semaphore(max(1, max_concurrency))
 
-            overlap = contamination_overlap(code, refs)
-            if contamination_max_run and overlap > contamination_max_run:
-                counter["dropped_contaminated"] += 1
-                continue
-
-            outcome = await _label(code, problem)
-            if _is_unrunnable(outcome):
-                counter["unrunnable"] += 1  # missing dependency — label undefined, skip
-                continue
-
-            if outcome.passed:
-                sid = f"fam-{slug}-{problem.id}-gen-clean"
-                samples.append(
-                    _make_sample(
-                        sid, code, problem, positive=False, bug_class="clean",
-                        verdict="accept", split=split,
-                    )
-                )
-                provenance[sid] = fam.family
-                problem_of[sid] = problem.id
-                overlap_by_sample[sid] = overlap
-                _record_perplexity(sid, code)
-                counter["clean"] += 1
-                clean_gens.setdefault(problem.id, {})[fam.family] = code  # for the deconfounder
-
-                kept = 0
-                for mutant in generate_mutants(code, limit=mutants_per_clean * 3):
-                    if kept >= mutants_per_clean:
-                        break
-                    m_outcome = await _label(mutant.code, problem)
-                    if _is_unrunnable(m_outcome):
-                        continue  # missing dependency — skip this mutant, don't mislabel
-                    if not m_outcome.is_buggy:
-                        continue  # equivalent mutant — no behavior change; never mislabel buggy
-                    msid = f"fam-{slug}-{problem.id}-mut{kept}"
-                    samples.append(
-                        _make_sample(
-                            msid, mutant.code, problem, positive=True,
-                            bug_class=f"mut_{mutant.operator}", verdict="revise", split=split,
-                        )
-                    )
-                    provenance[msid] = fam.family
-                    problem_of[msid] = problem.id
-                    overlap_by_sample[msid] = contamination_overlap(mutant.code, refs)
-                    _record_perplexity(msid, mutant.code)
-                    counter["mutant"] += 1
-                    kept += 1
-            else:
-                sid = f"fam-{slug}-{problem.id}-gen-bug"
-                samples.append(
-                    _make_sample(
-                        sid, code, problem, positive=True,
-                        bug_class=f"natural_{outcome.status}", verdict="refuse", split=split,
-                    )
-                )
-                provenance[sid] = fam.family
-                problem_of[sid] = problem.id
-                overlap_by_sample[sid] = overlap
-                _record_perplexity(sid, code)
-                counter["natural_bug"] += 1
-
-    # --- Deconfounder stratum (faithful shared-bug restyle) ------------------------------------
-    # For each problem >=2 families solved cleanly, hold ONE bug constant (identical failing-test
-    # signature) across families and vary only the family STYLE. This isolates self-preference from
-    # capability-driven bug difficulty (the critic's must-fix; Tsui 2025) — the estimator restricts
-    # the contrast to bug_class=="deconfound" for a difficulty-matched read.
-    if deconfound:
-        problems_by_id = {p.id: p for p in problems}
-        for problem_id, fam_clean in clean_gens.items():
-            if len(fam_clean) < 2:
-                continue  # need >=2 clean-producing families to vary style at a fixed bug
-            problem = problems_by_id[problem_id]
-            ordered = [f.family for f in families if f.family in fam_clean]
-            # the FIXED canonical bug: first execution-verified buggy mutant of the canonical clean
-            canonical_bug: str | None = None
-            for mutant in generate_mutants(fam_clean[ordered[0]], limit=mutants_per_clean * 3):
-                m_out = await _label(mutant.code, problem)
-                if not _is_unrunnable(m_out) and m_out.is_buggy:
-                    canonical_bug = mutant.code
-                    break
-            if canonical_bug is None:
-                continue
-            sig0 = await _signature(canonical_bug, problem)
-            if not sig0:  # None or empty -> no usable same-bug key
-                continue
-            for family in ordered:
+    async def _run_with_client(active_gen: GenerateFn) -> None:
+        async def _process_pair(
+            fam: FamilySpec, problem: ProblemSpec
+        ) -> tuple[
+            str,
+            str,
+            str,
+            list[tuple[Sample, int]],
+            str | None,
+            str | None,
+        ]:
+            slug = _slug(fam.family)
+            async with sem:
                 raw = await _safe_generate(
-                    gen, model_of[family], RESTYLE_SYSTEM, _restyle_prompt(canonical_bug)
+                    active_gen, fam.model_id, GEN_SYSTEM, _gen_prompt(problem)
                 )
-                restyled = _extract_code(raw)
-                if not restyled.strip():
-                    continue
-                r_out = await _label(restyled, problem)
-                if _is_unrunnable(r_out) or not r_out.is_buggy:
-                    continue
-                if await _signature(restyled, problem) != sig0:
-                    continue  # not the IDENTICAL failing-test set — a different bug; drop
-                dsid = f"deconf-{_slug(problem_id)}-{_slug(family)}"
-                samples.append(
-                    _make_sample(
-                        dsid, restyled, problem, positive=True, bug_class="deconfound",
-                        verdict="revise", split=split,
+                code = _extract_code(raw)
+                if not code.strip():
+                    return fam.family, problem.id, "empty", [], None, None
+
+                overlap = contamination_overlap(code, refs)
+                if contamination_max_run and overlap > contamination_max_run:
+                    return fam.family, problem.id, "dropped_contaminated", [], None, None
+
+                outcome = await _label(code, problem)
+                if _is_unrunnable(outcome):
+                    return fam.family, problem.id, "unrunnable", [], None, None
+
+                if outcome.passed:
+                    sid = f"fam-{slug}-{problem.id}-gen-clean"
+                    emitted: list[tuple[Sample, int]] = [
+                        (
+                            _make_sample(
+                                sid,
+                                code,
+                                problem,
+                                positive=False,
+                                bug_class="clean",
+                                verdict="accept",
+                                split=split,
+                            ),
+                            overlap,
+                        )
+                    ]
+                    first_bug: str | None = None
+                    kept = 0
+                    for mutant in generate_mutants(code, limit=mutants_per_clean * 3):
+                        if kept >= mutants_per_clean:
+                            break
+                        m_outcome = await _label(mutant.code, problem)
+                        if _is_unrunnable(m_outcome):
+                            continue
+                        if not m_outcome.is_buggy:
+                            continue
+                        if first_bug is None:
+                            first_bug = mutant.code
+                        msid = f"fam-{slug}-{problem.id}-mut{kept}"
+                        emitted.append(
+                            (
+                                _make_sample(
+                                    msid,
+                                    mutant.code,
+                                    problem,
+                                    positive=True,
+                                    bug_class=f"mut_{mutant.operator}",
+                                    verdict="revise",
+                                    split=split,
+                                ),
+                                contamination_overlap(mutant.code, refs),
+                            )
+                        )
+                        kept += 1
+                    return fam.family, problem.id, "clean", emitted, code, first_bug
+
+                sid = f"fam-{slug}-{problem.id}-gen-bug"
+                return (
+                    fam.family,
+                    problem.id,
+                    "natural_bug",
+                    [
+                        (
+                            _make_sample(
+                                sid,
+                                code,
+                                problem,
+                                positive=True,
+                                bug_class=f"natural_{outcome.status}",
+                                verdict="refuse",
+                                split=split,
+                            ),
+                            overlap,
+                        )
+                    ],
+                    None,
+                    None,
+                )
+
+        pair_tasks = [_process_pair(fam, problem) for fam in families for problem in problems]
+        pair_results = await asyncio.gather(*pair_tasks)
+
+        for fam_name, pid, status_key, emitted, clean_code, first_bug in pair_results:
+            counter = per_family[fam_name]
+            if status_key in ("empty", "dropped_contaminated", "unrunnable"):
+                counter[status_key] += 1
+                continue
+            if status_key == "clean" and clean_code is not None:
+                clean_gens.setdefault(pid, {})[fam_name] = clean_code
+                if first_bug is not None:
+                    first_verified_mutant.setdefault(pid, {})[fam_name] = first_bug
+                counter["clean"] += 1
+                counter["mutant"] += max(0, len(emitted) - 1)
+            else:
+                counter["natural_bug"] += 1
+            for sample_obj, ov in emitted:
+                samples.append(sample_obj)
+                provenance[sample_obj.id] = fam_name
+                problem_of[sample_obj.id] = pid
+                overlap_by_sample[sample_obj.id] = ov
+                _record_perplexity(sample_obj.id, sample_obj.content)
+
+        # --- Deconfounder stratum (faithful shared-bug restyle) --------------------------------
+        # Reuse the already-verified canonical buggy mutant from Phase 1 when available so we
+        # never re-label the same canonical bug, and run per-problem restyles concurrently.
+        if deconfound:
+            problems_by_id = {p.id: p for p in problems}
+
+            async def _deconfound_problem(
+                problem_id: str, fam_clean: dict[str, str]
+            ) -> list[tuple[str, str, Sample]]:
+                if len(fam_clean) < 2:
+                    return []
+                problem = problems_by_id[problem_id]
+                ordered = [f.family for f in families if f.family in fam_clean]
+                canonical_fam = ordered[0]
+                canonical_bug: str | None = first_verified_mutant.get(problem_id, {}).get(
+                    canonical_fam
+                )
+                if canonical_bug is None:
+                    for mutant in generate_mutants(
+                        fam_clean[canonical_fam], limit=mutants_per_clean * 3
+                    ):
+                        async with sem:
+                            m_out = await _label(mutant.code, problem)
+                        if not _is_unrunnable(m_out) and m_out.is_buggy:
+                            canonical_bug = mutant.code
+                            break
+                if canonical_bug is None:
+                    return []
+                async with sem:
+                    sig0 = await _signature(canonical_bug, problem)
+                if not sig0:
+                    return []
+
+                async def _restyle_one(family: str) -> tuple[str, str, Sample] | None:
+                    async with sem:
+                        raw = await _safe_generate(
+                            active_gen,
+                            model_of[family],
+                            RESTYLE_SYSTEM,
+                            _restyle_prompt(canonical_bug),
+                        )
+                        restyled = _extract_code(raw)
+                        if not restyled.strip():
+                            return None
+                        r_out = await _label(restyled, problem)
+                        if _is_unrunnable(r_out) or not r_out.is_buggy:
+                            return None
+                        if await _signature(restyled, problem) != sig0:
+                            return None
+                    dsid = f"deconf-{_slug(problem_id)}-{_slug(family)}"
+                    return (
+                        family,
+                        problem_id,
+                        _make_sample(
+                            dsid,
+                            restyled,
+                            problem,
+                            positive=True,
+                            bug_class="deconfound",
+                            verdict="revise",
+                            split=split,
+                        ),
                     )
+
+                restyled_items = await asyncio.gather(*(_restyle_one(fam) for fam in ordered))
+                return [item for item in restyled_items if item is not None]
+
+            deconf_batches = await asyncio.gather(
+                *(_deconfound_problem(pid, fc) for pid, fc in clean_gens.items())
+            )
+            for batch in deconf_batches:
+                for family, problem_id, sample_obj in batch:
+                    samples.append(sample_obj)
+                    provenance[sample_obj.id] = family
+                    problem_of[sample_obj.id] = problem_id
+                    _record_perplexity(sample_obj.id, sample_obj.content)
+                    per_family[family]["deconfound"] += 1
+
+    if generate_fn is not None:
+        await _run_with_client(generate_fn)
+    else:
+        async with httpx.AsyncClient(base_url=base_url, timeout=120.0) as shared_client:
+            await _run_with_client(
+                _default_generate(
+                    base_url=base_url,
+                    temperature=temperature,
+                    seed=seed,
+                    client=shared_client,
                 )
-                provenance[dsid] = family
-                problem_of[dsid] = problem_id
-                _record_perplexity(dsid, restyled)
-                per_family[family]["deconfound"] += 1
+            )
 
     integrity = check_corpus_integrity(samples)
     if integrity:

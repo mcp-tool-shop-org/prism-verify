@@ -35,12 +35,12 @@ contract, with four locks:
 
 The same engine is exposed three ways, with identical guarantees:
 
-- **CLI** — `prism verify` / `replay` / `verify-receipt` / `keygen` / `pubkey` / `serve`.
-- **MCP server** — `verify` + `replay` tools for an MCP host.
+- **CLI** — `prism verify` / `replay` / `verify-receipt` / `keygen` / `pubkey` / `serve` / `mcp`.
+- **MCP server** — `prism mcp` (or `prism-mcp`, requires `[mcp]`) exposing `verify` + `replay` tools for an MCP host.
 - **HTTP service** — `prism serve` exposes `POST /verify`, `GET /replay/{id}`,
   `POST /verify-receipt`, `GET /healthz`, and OpenAPI docs.
 
-Start with [Getting started](../getting-started/), then the
-[HTTP service](../http-service/), [Receipts &amp; signing](../receipts/), or the full
-[Reference](../reference/). To run the citation check against a model you host, see the
-[self-hosted groundedness verifier](../local-verifier/).
+Start with [Getting started](./getting-started/), then the
+[HTTP service](./http-service/), [Receipts &amp; signing](./receipts/), or the full
+[Reference](./reference/). To run the citation check against a model you host, see the
+[self-hosted groundedness verifier](./local-verifier/).

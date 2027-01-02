@@ -1,0 +1,14 @@
+---
+import DefaultSearch from '@astrojs/starlight/components/Search.astro';
+---
+
+<DefaultSearch {...Astro.props} />
+
+<script is:inline>
+  (() => {
+    const shortcut = document.querySelector('button[data-open-modal] > kbd');
+    if (shortcut) {
+      shortcut.setAttribute('aria-hidden', 'true');
+    }
+  })();
+</script>

@@ -58,6 +58,15 @@ jobs:
       - name: Atlas check
         if: matrix.python-version == '3.12'
         run: npx --yes @dogfood-lab/atlas@1.28.0 check
+      - name: Verify npm wrapper syntax and version lockstep
+        if: matrix.python-version == '3.12'
+        run: |
+          node --check npm/bin/prism.js
+          python3 -c "import json, tomllib; from pathlib import Path; py = tomllib.loads(Path('pyproject.toml').read_text())['project']['version']; npm_v = json.loads(Path('npm/package.json').read_text())['version']; init_txt = Path('src/prism/__init__.py').read_text(); assert py == npm_v, f'version mismatch: pyproject={py} npm={npm_v}'; assert f'\"{py}\"' in init_txt, f'__version__ mismatch for {py}'; print(f'version lockstep ok: {py}')"
+      - name: Build docs site
+        if: matrix.python-version == '3.12'
+        working-directory: site
+        run: npm ci --no-audit --no-fund && npm run build
       - run: uv python install ${{ matrix.python-version }}
       # All extras EXCEPT the heavy optional ones: `nli`/`all` bundle torch + transformers, and
       # `bench` pulls HuggingFace `datasets` (+ pyarrow). All three have tests written to run

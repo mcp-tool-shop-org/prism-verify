@@ -266,14 +266,18 @@ def _to_core_request(body: VerifyHttpRequest) -> VerifyRequest:
     )
 
 
-def _fingerprint(body: VerifyHttpRequest) -> str:
+def _fingerprint(body: VerifyHttpRequest, *, prefer_async: bool = False) -> str:
     canonical = json.dumps(
         {
             "artifact": body.artifact,
             "intent": body.intent,
             "artifact_type": body.artifact_type,
             "caller_family": body.caller_family,
+            "caller_model": body.caller_model,
             "lenses": body.lenses,
+            "max_latency_ms": body.max_latency_ms,
+            "webhook": body.webhook,
+            "prefer_async": prefer_async,
         },
         sort_keys=True,
     )
@@ -413,17 +417,21 @@ def create_app(
             )
             reset_request_id(token)
 
-    def _authn(request: Request) -> dict[str, str]:
+    def _authn_with_identity(request: Request) -> tuple[str, dict[str, str]]:
         """Authenticate AND meter every protected endpoint (the shared dependency).
 
-        Returns RateLimit headers to attach to the response; raises 401/429 on auth/limit failure.
+        Returns ``(caller_identity, rate_headers)``; raises 401/429 on auth/limit failure.
         Folding auth→rate into one helper keeps the authenticated family ({/verify, /replay,
         /verify-receipt}) consistently metered — /healthz is the only intended unmetered route.
         """
         identity = authenticator.authenticate(
             request.headers.get("authorization"), _client_ip(request, trusted_proxies)
         )
-        return authenticator.check_rate(identity)
+        return identity, authenticator.check_rate(identity)
+
+    def _authn(request: Request) -> dict[str, str]:
+        _, rate_headers = _authn_with_identity(request)
+        return rate_headers
 
     async def _deliver_async(body: VerifyHttpRequest, webhook_url: str) -> None:
         assert webhook_secret is not None  # checked before scheduling
@@ -477,7 +485,7 @@ def create_app(
 
     @app.post("/verify")
     async def verify(body: VerifyHttpRequest, request: Request) -> Response:
-        rate_headers = _authn(request)
+        identity, rate_headers = _authn_with_identity(request)
 
         if len(body.artifact.encode()) > max_bytes:
             raise ProblemError(
@@ -487,10 +495,12 @@ def create_app(
                 f"Artifact exceeds the {max_bytes}-byte limit; reject before any provider call.",
             )
 
+        prefer_async = "respond-async" in request.headers.get("prefer", "").lower()
         idem_key = request.headers.get("idempotency-key")
-        fingerprint = _fingerprint(body)
-        if idem_key is not None:
-            cached = idempotency.get(idem_key)
+        cache_key = f"{identity}:{idem_key}" if idem_key is not None else None
+        fingerprint = _fingerprint(body, prefer_async=prefer_async)
+        if cache_key is not None:
+            cached = idempotency.get(cache_key)
             if cached is not None:
                 cached_fp, cached_payload, cached_status = cached
                 if cached_fp != fingerprint:
@@ -506,7 +516,6 @@ def create_app(
                     )
                 return _json(cached_payload, rate_headers, status=cached_status)
 
-        prefer_async = "respond-async" in request.headers.get("prefer", "").lower()
         if prefer_async:
             if not body.webhook:
                 raise ProblemError(
@@ -531,33 +540,33 @@ def create_app(
             # Honor Idempotency-Key on the async path too: cache the 202 BEFORE scheduling so a
             # retry replays it (via the check above) instead of double-spending a paid verification
             # + double-delivering the webhook (a fresh receipt id would dodge consumer dedup).
-            if idem_key is not None:
-                idempotency.set(idem_key, fingerprint, async_body, 202)
+            if cache_key is not None:
+                idempotency.set(cache_key, fingerprint, async_body, 202)
             task = asyncio.create_task(_deliver_async(body, body.webhook))
             background.add(task)
             task.add_done_callback(background.discard)
             return _json(async_body, rate_headers, status=202)
 
-        if idem_key is not None:
-            idempotency.set(idem_key, fingerprint, None, 200)  # in-flight
+        if cache_key is not None:
+            idempotency.set(cache_key, fingerprint, None, 200)  # in-flight
         try:
             result = await engine.verify(_to_core_request(body))
         except Exception:
             # Any failure (incl. a non-VerifyError raise) must clear the in-flight marker, or the
             # key wedges permanently at 409 and every retry is refused.
-            if idem_key is not None:
-                idempotency.pop(idem_key)
+            if cache_key is not None:
+                idempotency.pop(cache_key)
             raise
         if isinstance(result, VerifyError):
-            if idem_key is not None:
-                idempotency.pop(idem_key)  # do not cache a refusal as a committed result
+            if cache_key is not None:
+                idempotency.pop(cache_key)  # do not cache a refusal as a committed result
             return verify_error_response_with_headers(result, rate_headers)
         # Stash the verdict for the access-log middleware (it shares this Request object). The
         # response body is not a reliable channel under BaseHTTPMiddleware; request.state is.
         request.state.verdict = result.verdict.value
         payload = _jsonable(result.model_dump())
-        if idem_key is not None:
-            idempotency.set(idem_key, fingerprint, payload, 200)
+        if cache_key is not None:
+            idempotency.set(cache_key, fingerprint, payload, 200)
         return _json(payload, rate_headers)
 
     @app.get("/replay/{receipt_id}")

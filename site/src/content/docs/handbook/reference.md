@@ -16,7 +16,10 @@ sidebar:
 | `prism pubkey [--pem]` | Print the public key and key id as JSON, or raw PEM with `--pem`. |
 | `prism receipt delete <id>` · `prism receipt prune --older-than <dur> --yes` | Compensators for the receipt store. |
 | `prism serve [--host --port]` | Run the HTTP service (needs the `[http]` extra). |
+| `prism mcp` · `prism-mcp` | Run the stdio MCP server exposing `verify` and `replay` tools (needs the `[mcp]` extra). |
 | `prism eval [--split --runs --offline --family-ab]` | Measure the lenses on the labeled corpus — per-lens P/R, diversity matrix, coverage-gain, calibration. See [Calibration & benchmark](../evaluation/). |
+| `prism probe-sycophancy ...` | Run active capitulation and counterfactual sycophancy probes against a live producer endpoint. |
+| `prism calibrate-sycophancy-panel --votes <jsonl> [--min-clear N]` | Offline calibration sweep over recorded sycophancy panel votes. |
 
 `--gate` exit codes: `0` accept · `10` revise · `20` refuse · `30` escalate.
 
@@ -45,10 +48,12 @@ prism verify --provider ollama --provider openrouter \
 | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` / `GOOGLE_API_KEY` | Enable a hosted verifier family. |
 | `PRISM_VERIFIER_MODEL_<FAMILY>` | Override the verifier model id for a family wherever it routes (e.g. `PRISM_VERIFIER_MODEL_OPENAI=gpt-oss:120b-cloud`). A model deprecation is a config change, not a source edit. Honored by the CLI, the HTTP API, and MCP alike; `prism verify --verifier-model FAMILY=MODEL` overrides it per-run. |
 | `OPENROUTER_API_KEY` + `PRISM_VERIFIER_MODEL_OPENROUTER` | Enable the OpenRouter gateway as one cross-family verifier seat (both required). The model must be a `vendor/model` id whose vendor is not one prism serves by default — the lineage guard fails closed otherwise. See [What the lineage guard does and does not check](#what-the-lineage-guard-does-and-does-not-check) before pairing it with a repointed `local` seat. |
-| `PRISM_<PROVIDER>_MODEL` / `PRISM_<PROVIDER>_BASE_URL` | Override a provider's default model / base URL (`ANTHROPIC` · `OPENAI` · `GOOGLE` · `OLLAMA`). Point `PRISM_OPENAI_BASE_URL` at an OpenAI-compatible endpoint — e.g. Ollama Cloud's `/v1` — to use a hosted model as a cross-family verifier seat. |
+| `PRISM_<PROVIDER>_BASE_URL` | Override a provider's base URL (`ANTHROPIC` · `OPENAI` · `GOOGLE` · `OLLAMA`). Point `PRISM_OPENAI_BASE_URL` at an OpenAI-compatible endpoint to use a hosted model as a cross-family verifier seat. (Use `PRISM_VERIFIER_MODEL_<FAMILY>` to override models.) |
 | `PRISM_API_KEYS` | Comma-separated SHA-256 hashes of HTTP bearer API keys. |
 | `PRISM_HTTP_ALLOW_NO_AUTH=1` | Allow unauthenticated HTTP use (local dev only). |
 | `PRISM_WEBHOOK_SECRET` | Sign async/escalate webhook deliveries. |
+| `PRISM_TRUSTED_PROXIES` | Comma-separated CIDRs; honor `X-Forwarded-For` only from these peers (default empty = none). |
+| `PRISM_MAX_ARTIFACT_BYTES` | HTTP artifact size cap (default 256 KiB). |
 
 ## What the lineage guard does and does not check
 
@@ -85,8 +90,6 @@ request and the rest are failover.
 This is a known limitation, pinned by tests rather than left to rot. Closing it properly means
 checking lineage at **request** time, where the caller's own model id is available; a construction-
 time check would have to refuse configurations that are perfectly sound for other callers.
-| `PRISM_TRUSTED_PROXIES` | Comma-separated CIDRs; honor `X-Forwarded-For` only from these peers (default empty = none). |
-| `PRISM_MAX_ARTIFACT_BYTES` | HTTP artifact size cap (default 256 KiB). |
 
 ## Verdicts
 

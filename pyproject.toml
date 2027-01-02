@@ -67,6 +67,7 @@ dev = [
 
 [project.scripts]
 prism = "prism.cli.main:cli"
+prism-mcp = "prism.mcp.server:main"
 
 [project.urls]
 Homepage = "https://github.com/mcp-tool-shop-org/prism-verify"
