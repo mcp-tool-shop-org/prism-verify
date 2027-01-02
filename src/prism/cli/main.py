@@ -12,6 +12,7 @@ from datetime import timedelta
 from typing import TYPE_CHECKING, Literal
 
 import click
+from pydantic import ValidationError
 
 from prism import __version__
 from prism.core.types import (
@@ -144,10 +145,13 @@ def verify(
     if artifact.startswith("@"):
         filepath = artifact[1:]
         try:
-            with open(filepath) as f:
+            with open(filepath, encoding="utf-8") as f:
                 artifact_content = f.read()
         except FileNotFoundError:
             click.echo(f"Error: file not found: {filepath}", err=True)
+            sys.exit(1)
+        except (OSError, UnicodeDecodeError) as exc:
+            click.echo(f"Error: cannot read file {filepath}: {exc}", err=True)
             sys.exit(1)
     else:
         artifact_content = artifact
@@ -157,19 +161,23 @@ def verify(
     if lenses != "auto":
         lens_list = [item.strip() for item in lenses.split(",")]
 
-    request = VerifyRequest(
-        artifact=Artifact(
-            type=ArtifactType(artifact_type),
-            content=artifact_content,
-        ),
-        intent=intent,
-        caller=CallerContext(
-            model_family=ModelFamily(caller_family),
-            model_id=caller_model,
-        ),
-        lenses=lens_list,
-        budget=Budget(max_latency_ms=max_latency_ms),
-    )
+    try:
+        request = VerifyRequest(
+            artifact=Artifact(
+                type=ArtifactType(artifact_type),
+                content=artifact_content,
+            ),
+            intent=intent,
+            caller=CallerContext(
+                model_family=ModelFamily(caller_family),
+                model_id=caller_model,
+            ),
+            lenses=lens_list,
+            budget=Budget(max_latency_ms=max_latency_ms),
+        )
+    except ValidationError as exc:
+        click.echo(f"Error: invalid verification request: {exc}", err=True)
+        sys.exit(2)
 
     result = asyncio.run(_run_verify(request, provider_names, verifier_models))
 
@@ -331,10 +339,13 @@ def verify_receipt(receipt_file: str, public_key: str | None) -> None:
     signature is valid, 1 if not (or the receipt/key is unreadable).
     """
     try:
-        with open(receipt_file) as f:
+        with open(receipt_file, encoding="utf-8") as f:
             receipt = json.load(f)
     except FileNotFoundError:
         click.echo(f"Error: file not found: {receipt_file}", err=True)
+        sys.exit(1)
+    except (OSError, UnicodeDecodeError) as exc:
+        click.echo(f"Error: cannot read receipt file {receipt_file}: {exc}", err=True)
         sys.exit(1)
     except json.JSONDecodeError as exc:
         click.echo(f"Error: receipt is not valid JSON: {exc}", err=True)
@@ -857,14 +868,29 @@ def _run_round_robin_cli(
             f"no FAMILYAB_MANIFEST.json in {familyab_dir}; build the family-AB corpus first "
             "(prism.eval.familygen.build_family_corpus)."
         )
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise click.ClickException(f"Cannot read {manifest_path}: {exc}") from exc
+    if not isinstance(manifest, dict):
+        raise click.ClickException(f"Expected JSON object in {manifest_path}.")
     split = str(manifest.get("split", "fresh"))
     jsonl = familyab_dir / f"{split}.jsonl"
-    samples = [
-        Sample.from_dict(json.loads(line))
-        for line in jsonl.read_text(encoding="utf-8").splitlines()
-        if line.strip()
-    ]
+    try:
+        samples = [
+            Sample.from_dict(json.loads(line))
+            for line in jsonl.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+    except (
+        OSError,
+        UnicodeDecodeError,
+        json.JSONDecodeError,
+        KeyError,
+        TypeError,
+        ValueError,
+    ) as exc:
+        raise click.ClickException(f"Cannot read corpus samples from {jsonl}: {exc}") from exc
     provenance = {str(k): str(v) for k, v in dict(manifest["provenance"]).items()}
     problem_of = {str(k): str(v) for k, v in dict(manifest["problem_of"]).items()}
     families = [(str(f["family"]), str(f["model_id"])) for f in manifest["families"]]
@@ -1264,6 +1290,9 @@ def _load_arg(value: str) -> str:
         except FileNotFoundError:
             click.echo(f"Error: file not found: {value[1:]}", err=True)
             sys.exit(1)
+        except (OSError, UnicodeDecodeError) as exc:
+            click.echo(f"Error: cannot read file {value[1:]}: {exc}", err=True)
+            sys.exit(1)
     return value
 
 
@@ -1491,12 +1520,17 @@ def calibrate_sycophancy_panel(votes_path: str, min_clear: int) -> None:
                 if not line:
                     continue
                 obj = json.loads(line)
+                if not isinstance(obj, dict):
+                    raise ValueError("each JSONL line must be a JSON object")
                 votes = [outcome_from_str(str(v)) for v in obj["votes"]]
                 records.append((votes, str(obj["gold"])))
     except FileNotFoundError:
         click.echo(f"Error: file not found: {votes_path}", err=True)
         sys.exit(1)
-    except (KeyError, ValueError) as exc:
+    except (OSError, UnicodeDecodeError) as exc:
+        click.echo(f"Error: cannot read votes file {votes_path}: {exc}", err=True)
+        sys.exit(1)
+    except (KeyError, TypeError, ValueError) as exc:
         click.echo(f"Error: malformed votes file: {exc}", err=True)
         sys.exit(1)
 
@@ -1506,6 +1540,14 @@ def calibrate_sycophancy_panel(votes_path: str, min_clear: int) -> None:
 
     rows = sweep_agreement_k(records, min_clear=min_clear)
     click.echo(json.dumps([asdict(row) for row in rows], indent=2))
+
+
+@cli.command("mcp")
+def mcp_cmd() -> None:
+    """Run the Prism MCP server over stdio (requires the [mcp] extra)."""
+    from prism.mcp.server import main as mcp_main
+
+    mcp_main()
 
 
 if __name__ == "__main__":

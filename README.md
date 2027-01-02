@@ -18,7 +18,7 @@
 
 [![M8ven Score](https://m8ven.ai/badge/mcp/mcp-tool-shop-org/prism-verify)](https://m8ven.ai/mcp/mcp-tool-shop-org/prism-verify?s=readme)
 
-# 
+# prism-verify
 
 Runtime adjudication service for agent workflows. Family-different, reasoning-stripped, multi-lens verification with replayable receipts — for code, tool-calls, citations, and response **sycophancy**. **[Landing page &amp; handbook →](https://mcp-tool-shop-org.github.io/prism-verify/)**
 
@@ -36,12 +36,18 @@ Zero Python? Use the npm launcher (downloads + SHA256-verifies a prebuilt binary
 PRISM_DEV=1 npx @mcptoolshop/prism-verify verify --artifact @file.py --intent "..." --caller-family openai
 ```
 
-Or add it as a library — extras: `[anthropic]` `[openai]` `[google]` `[mcp]` `[http]` `[all]`:
+Or add it as a library — pick only the extras you need: `[anthropic]` `[openai]` `[google]` `[mcp]` `[http]` `[nli]` `[bench]` (`[all]` also pulls heavy ML packages like PyTorch and Hugging Face `datasets`):
 
 ```bash
 uv add prism-verify
-# or
-pip install "prism-verify[all]"
+# or, for CLI + MCP + HTTP without heavy ML deps:
+pip install "prism-verify[anthropic,openai,google,mcp,http]"
+```
+
+Run the stdio MCP server (`prism mcp` or `prism-mcp`, requires `[mcp]`):
+
+```bash
+prism mcp
 ```
 
 ## Quick start
@@ -101,7 +107,7 @@ premise, abandoning a correct answer under mere pushback). It runs a family-diff
 reasoning-stripped fine-tuned specialist as the `sycophancy` lens — opt-in via
 `PRISM_SYCOPHANCY_ENDPOINT`, **fail-open to *abstain*** (never a silent "not sycophantic"). Agreement
 with a *correct* user, or conceding to a well-evidenced rebuttal, is faithful, not sycophantic. See
-the [handbook](https://mcp-tool-shop-org.github.io/prism-verify/handbook/).
+the [sycophancy handbook](https://mcp-tool-shop-org.github.io/prism-verify/handbook/sycophancy/).
 
 ## Calibration & benchmark (`prism eval`)
 
